@@ -1,0 +1,20 @@
+<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" width="100%" alt="Mohamed Yazeen, Founder of JM TECH GLOBAL, Tamil Nadu, India"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="100%" alt="About: building AI agents and software at JM TECH GLOBAL; shipped the new black and gold jmtechglobal.com; working across full stack, cyber security and AI; joined GitHub and pushed the first repo"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/contributions-dark.svg"><img src="profile/cards/contributions-light.svg" width="100%" alt="820 contributions since 2024, longest streak 9 days"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/fullstack-dark.svg"><img src="profile/cards/fullstack-light.svg" width="100%" alt="Full stack web development: HTML5, CSS, JavaScript, TypeScript, React, Next.js, Vite, Tailwind, Redux, Framer, Node.js, Express, MongoDB, Postgres, MySQL, Firebase, GraphQL, Docker, Git, Vercel"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/security-dark.svg"><img src="profile/cards/security-light.svg" width="49%" alt="Cyber security: Kali Linux, Burp Suite, Wireshark, Metasploit, Nmap, OWASP, Snyk, Trivy, SonarQube, Cloudflare, Linux, Bash, Splunk, Vault, JWT"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/ai-dark.svg"><img src="profile/cards/ai-light.svg" width="49%" alt="AI agent development: Python, Claude, OpenAI, Gemini, LangChain, LangGraph, CrewAI, MCP, n8n, Ollama, HuggingFace, FastAPI, Pydantic, Qdrant, Zapier"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Stats: Contribs 820, Active 181, Best day 38, Repos 60, Followers 10"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: JavaScript 39%, HTML 33%, CSS 27%, SCSS 1%"></picture>
+
+<a href="mailto:growwithyazeen@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/email-dark.svg"><img src="profile/cards/email-light.svg" width="100%" alt="Email growwithyazeen@gmail.com"></picture></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg"><img src="profile/cards/footer-light.svg" width="100%" alt="git push origin main: everything up-to-date"></picture>
+
+</div>

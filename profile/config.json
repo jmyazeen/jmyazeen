@@ -1,0 +1,56 @@
+{
+  "username": "jmyazeen",
+  "headerName": "YAZEEN",
+  "fullName": "Mohamed Yazeen",
+  "role": "Founder of JM TECH GLOBAL",
+  "tagline": "Full stack, cyber security and AI agents",
+  "location": "Tamil Nadu, India",
+  "about": [
+    { "message": "building AI agents and software at JM TECH GLOBAL", "date": "now" },
+    { "message": "shipped the new black and gold jmtechglobal.com", "date": "Dec 2026" },
+    { "message": "working across full stack, cyber security and AI", "date": "every week" },
+    { "message": "joined GitHub and pushed the first repo", "date": "Apr 2024" }
+  ],
+  "stacks": [
+    {
+      "id": "fullstack",
+      "title": "Full stack web development",
+      "wide": true,
+      "tools": [
+        ["html5", "HTML5"], ["css", "CSS"], ["javascript", "JavaScript"], ["typescript", "TypeScript"], ["react", "React"],
+        ["nextdotjs", "Next.js"], ["vite", "Vite"], ["tailwindcss", "Tailwind"], ["redux", "Redux"], ["framer", "Framer"],
+        ["nodedotjs", "Node.js"], ["express", "Express"], ["mongodb", "MongoDB"], ["postgresql", "Postgres"], ["mysql", "MySQL"],
+        ["firebase", "Firebase"], ["graphql", "GraphQL"], ["docker", "Docker"], ["git", "Git"], ["vercel", "Vercel"]
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Cyber security",
+      "tools": [
+        ["kalilinux", "Kali Linux"], ["burpsuite", "Burp Suite"], ["wireshark", "Wireshark"], ["metasploit", "Metasploit"], ["nmap", "Nmap"],
+        ["owasp", "OWASP"], ["snyk", "Snyk"], ["trivy", "Trivy"], ["sonarqubeserver", "SonarQube"], ["cloudflare", "Cloudflare"],
+        ["linux", "Linux"], ["gnubash", "Bash"], ["splunk", "Splunk"], ["vault", "Vault"], ["jsonwebtokens", "JWT"]
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "AI agent development",
+      "tools": [
+        ["python", "Python"], ["claude", "Claude"], ["openai", "OpenAI"], ["googlegemini", "Gemini"], ["langchain", "LangChain"],
+        ["langgraph", "LangGraph"], ["crewai", "CrewAI"], ["modelcontextprotocol", "MCP"], ["n8n", "n8n"], ["ollama", "Ollama"],
+        ["huggingface", "HuggingFace"], ["fastapi", "FastAPI"], ["pydantic", "Pydantic"], ["qdrant", "Qdrant"], ["zapier", "Zapier"]
+      ]
+    }
+  ],
+  "email": "growwithyazeen@gmail.com",
+  "colors": {
+    "light": {
+      "card": "#FBF3EC", "border": "#EAD3CC", "text": "#1E0B0C", "muted": "#7A5E5A", "accent": "#C51016",
+      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+    },
+    "dark": {
+      "card": "#140A0B", "border": "#2E1A1C", "text": "#FBF3EC", "muted": "#A98F8B", "accent": "#FF5A5E",
+      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+    }
+  }
+}
