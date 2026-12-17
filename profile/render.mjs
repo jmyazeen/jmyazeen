@@ -179,17 +179,18 @@ const LINE_ICONS = {
   nmap: "M12 5c5 0 9 4 10 7-1 3-5 7-10 7S3 15 2 12c1-3 5-7 10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
   openai: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3v18M4 7.5l16 9M20 7.5l-16 9",
 };
-const stackSize = (s) => { const per = s.wide ? 10 : 5; return { per, w: s.wide ? 1280 : 630, h: 78 + Math.ceil(s.tools.length / per) * 120 + 16 }; };
+const stackSize = (s) => { const per = s.perRow; return { per, w: 1280, h: 78 + Math.ceil(s.tools.length / per) * 120 + 16 }; };
 const stack = (s) => (c) => {
   const { per, w } = stackSize(s), gap = 12, tw = (w - 72 - gap * (per - 1)) / per;
   let out = heading(c, s.title, `${s.tools.length} skills`, w);
   s.tools.forEach(([slug, label], i) => {
-    const x = 36 + (i % per) * (tw + gap), y = 78 + Math.floor(i / per) * 120, icon = icons.get(slug), k = 42 / 24, ix = x + tw / 2 - 21;
+    const row = Math.min(per, s.tools.length - Math.floor(i / per) * per); // a short last row is centred
+    const x = 36 + ((per - row) / 2 + (i % per)) * (tw + gap), y = 78 + Math.floor(i / per) * 120, icon = icons.get(slug), k = 42 / 24, ix = x + tw / 2 - 21;
     if (!icon && !LINE_ICONS[slug]) throw new Error(`No logo for "${slug}": add a line icon to LINE_ICONS`);
     const brand = icon && contrast(`#${icon.hex}`, c.card) >= 2.6 ? `#${icon.hex}` : c.text;
     const d = icon ? `<path d="${icon.path}" fill="${brand}"/>` : `<path d="${LINE_ICONS[slug]}" fill="none" stroke="${c.text}" stroke-width="1.6" stroke-linejoin="round"/>`;
     const size = Math.min(16, (tw - 8) / (label.length * 0.6));
-    out += show(0.2 + i * 0.1,
+    out += show(0.2 + (i * 2) / s.tools.length,
       `<rect x="${n1(x)}" y="${y}" width="${n1(tw)}" height="108" rx="10" fill="${c.squares[0]}"/><g transform="translate(${n1(ix)} ${y + 16}) scale(${k})">${d}</g>` +
       text(x + tw / 2, y + 91, n1(size), label, { fill: c.text, anchor: "middle" }), "flip");
   });
@@ -443,12 +444,11 @@ await card("email", 1280, 110, alt.email, false, email);
 await card("footer", 1280, 172, alt.footer, false, footer);
 
 const pic = (id, width) => `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${id}-dark.svg"><img src="profile/cards/${id}-light.svg" width="${width}" alt="${esc(alt[id])}"></picture>`;
-const wide = cfg.stacks.filter((s) => s.wide).map((s) => pic(s.id, "100%"));
-const half = cfg.stacks.filter((s) => !s.wide).map((s) => pic(s.id, "49%"));
+const stacks = cfg.stacks.map((s) => pic(s.id, "100%"));
 await writeFile(new URL("../README.md", dir), `<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->
 <div align="center">
 
-${[pic("header", "100%"), pic("about", "100%"), ...wide, half.join(" "), `${pic("stats", "49%")} ${pic("languages", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "100%")}</a>`, pic("footer", "100%")].join("\n\n")}
+${[pic("header", "100%"), pic("about", "100%"), ...stacks, `${pic("stats", "49%")} ${pic("languages", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "100%")}</a>`, pic("footer", "100%")].join("\n\n")}
 
 </div>
 `);

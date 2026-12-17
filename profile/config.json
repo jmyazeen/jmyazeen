@@ -3,19 +3,29 @@
   "headerName": "YAZEEN",
   "fullName": "Mohamed Yazeen",
   "role": "Founder of JM TECH GLOBAL",
-  "tagline": "Full stack, cyber security and AI agents",
+  "tagline": "Cyber security, full stack and AI agents",
   "location": "Tamil Nadu, India",
   "about": [
     { "message": "building AI agents and software at JM TECH GLOBAL", "date": "now" },
     { "message": "shipped the new black and gold jmtechglobal.com", "date": "Dec 2026" },
-    { "message": "working across full stack, cyber security and AI", "date": "every week" },
+    { "message": "working across cyber security, full stack and AI", "date": "every week" },
     { "message": "joined GitHub and pushed the first repo", "date": "Apr 2024" }
   ],
   "stacks": [
     {
+      "id": "security",
+      "title": "Cyber security",
+      "perRow": 10,
+      "tools": [
+        ["kalilinux", "Kali Linux"], ["nmap", "Nmap"], ["wireshark", "Wireshark"], ["burpsuite", "Burp Suite"], ["metasploit", "Metasploit"], ["owasp", "OWASP"], ["zap", "ZAP"], ["hashcat", "Hashcat"], ["snort", "Snort"], ["splunk", "Splunk"],
+        ["elasticstack", "Elastic"], ["trivy", "Trivy"], ["snyk", "Snyk"], ["sonarqubeserver", "SonarQube"], ["falco", "Falco"], ["virustotal", "VirusTotal"], ["cloudflare", "Cloudflare"], ["vault", "Vault"], ["fortinet", "Fortinet"], ["paloaltonetworks", "Palo Alto"],
+        ["pfsense", "pfSense"], ["wireguard", "WireGuard"], ["openvpn", "OpenVPN"], ["openssl", "OpenSSL"], ["gnuprivacyguard", "GnuPG"], ["keycloak", "Keycloak"], ["okta", "Okta"], ["linux", "Linux"], ["gnubash", "Bash"], ["jsonwebtokens", "JWT"]
+      ]
+    },
+    {
       "id": "fullstack",
       "title": "Full stack web development",
-      "wide": true,
+      "perRow": 10,
       "tools": [
         ["html5", "HTML5"], ["css", "CSS"], ["javascript", "JavaScript"], ["typescript", "TypeScript"], ["react", "React"],
         ["nextdotjs", "Next.js"], ["vite", "Vite"], ["tailwindcss", "Tailwind"], ["redux", "Redux"], ["framer", "Framer"],
@@ -24,17 +34,9 @@
       ]
     },
     {
-      "id": "security",
-      "title": "Cyber security",
-      "tools": [
-        ["kalilinux", "Kali Linux"], ["burpsuite", "Burp Suite"], ["wireshark", "Wireshark"], ["metasploit", "Metasploit"], ["nmap", "Nmap"],
-        ["owasp", "OWASP"], ["snyk", "Snyk"], ["trivy", "Trivy"], ["sonarqubeserver", "SonarQube"], ["cloudflare", "Cloudflare"],
-        ["linux", "Linux"], ["gnubash", "Bash"], ["splunk", "Splunk"], ["vault", "Vault"], ["jsonwebtokens", "JWT"]
-      ]
-    },
-    {
       "id": "ai",
       "title": "AI agent development",
+      "perRow": 8,
       "tools": [
         ["python", "Python"], ["claude", "Claude"], ["openai", "OpenAI"], ["googlegemini", "Gemini"], ["langchain", "LangChain"],
         ["langgraph", "LangGraph"], ["crewai", "CrewAI"], ["modelcontextprotocol", "MCP"], ["n8n", "n8n"], ["ollama", "Ollama"],
