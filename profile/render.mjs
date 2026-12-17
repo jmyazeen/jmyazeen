@@ -211,92 +211,39 @@ const streaks = (() => {
   for (let i = allDays.length - 1 - (allDays.at(-1)?.[1] ? 0 : 1); i >= 0 && allDays[i][1]; i--) cur++;
   return { best, cur };
 })();
-const day = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-// One square per day with contributions, grouped by year, newest year first. The shade is how busy that day was.
-const wallCols = Math.max(38, Math.ceil(activeDays / 12)), wallCell = 872 / wallCols;
-const wall = [];
-let wallY = 84;
-for (const y of [...data.years].reverse()) {
-  const squares = y.days.filter(([d, n]) => n && d <= data.today).map(([, n]) => (n >= 12 ? 4 : n >= 5 ? 3 : n >= 2 ? 2 : 1));
-  wall.push({ year: y.year, total: y.total, squares, top: wallY });
-  wallY += 28 + Math.ceil(squares.length / wallCols) * wallCell + 22;
-}
-const contribH = Math.max(370, Math.round(wallY + 10));
-/**
- * The snake's route: along every row of squares, left to right and back, going round the year titles in the margin.
- * A square disappears when the head reaches it and grows back a few seconds later.
- */
-const SNAKE = { loop: 26, start: 0.6, travel: 24, length: 7, regrow: 6 };
-const route = (() => {
-  const colX = (i) => 36 + i * wallCell, pts = [], meals = new Map();
-  let right = true, dist = 0;
-  const go = (x, y) => {
-    const last = pts.at(-1);
-    if (last) dist += Math.abs(x - last.x) + Math.abs(y - last.y);
-    pts.push({ x, y, dist });
-  };
-  wall.forEach((w, wi) => {
-    const rows = Math.ceil(w.squares.length / wallCols);
-    for (let row = 0; row < rows; row++) {
-      const y = w.top + 28 + row * wallCell;
-      if (row === 0) go(colX(right ? -1 : wallCols), y);
-      go(colX(right ? 0 : wallCols - 1), y);
-      const from = dist;
-      go(colX(right ? wallCols - 1 : 0), y);
-      for (let col = 0; col < wallCols; col++) {
-        const i = row * wallCols + col;
-        if (i < w.squares.length) meals.set(`${wi}-${i}`, from + (right ? col : wallCols - 1 - col) * wallCell);
-      }
-      if (row === rows - 1) go(colX(right ? wallCols : -1), y);
-      right = !right;
-    }
-  });
-  const time = (d) => SNAKE.start + (d / dist) * (SNAKE.travel - SNAKE.start);
-  return { pts, meals, time, cellTime: time(wallCell) - time(0) };
-})();
-
+const short = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const contribH = 340;
+/** The last 12 months as a calendar, then the longest streak lights up day by day. */
 function contributions(c) {
-  const { loop, length, regrow } = SNAKE, pct = (t) => `${((t / loop) * 100).toFixed(2)}%`, at = (p) => `transform:translate(${n1(p.x)}px,${n1(p.y)}px)`;
-  const { pts, meals, time, cellTime } = route, first = pts[0], last = pts.at(-1), s = wallCell - 3;
-  let out = `<style>.e{animation:e ${loop}s linear infinite}@keyframes e{0%{opacity:1}.6%,${pct(regrow)}{opacity:0}${pct(regrow + 0.6)},100%{opacity:1}}
-.s{opacity:0;animation:s ${loop}s linear infinite}@keyframes s{0%{opacity:0;${at(first)}}${pct(time(0))}{opacity:1;${at(first)}}${pts.slice(1).map((p) => `${pct(time(p.dist))}{opacity:1;${at(p)}}`).join("")}${pct(time(last.dist) + 0.3)},100%{opacity:0;${at(last)}}}
-@media (prefers-reduced-motion:reduce){.e,.s{animation:none}}</style>`;
-  out += heading(c, "Contributions", "1 square = 1 active day", 1280);
-  wall.forEach((w, wi) => {
-    out += text(36, w.top + 14, 20, String(w.year), { fill: c.text, weight: 700 }) + text(98, w.top + 14, 18, `${num(w.total)} contributions`, { fill: c.muted });
-    w.squares.forEach((level, i) => {
-      const x = 36 + (i % wallCols) * wallCell, y = w.top + 28 + Math.floor(i / wallCols) * wallCell;
-      out += rect(x, y, s, c.squares[0]) + rect(x, y, s, c.squares[level], ` class="e" style="animation-delay:${(time(meals.get(`${wi}-${i}`)) - loop).toFixed(2)}s"`);
-    });
+  const end = allDays.length, from = Math.max(0, end - 365), first = new Date(allDays[from][0] + "T00:00:00Z").getUTCDay();
+  const days = allDays.slice(from), cell = 16.4, x0 = 36, y0 = 136, s = cell - 2.6, weeks = {}, months = [];
+  let out = heading(c, "Streak", "last 12 months", 1280), glow = [];
+  days.forEach(([d, n], i) => {
+    const k = i + first, col = Math.floor(k / 7), X = x0 + col * cell, Y = y0 + (k % 7) * cell;
+    out += rect(X, Y, s, c.squares[0]);
+    if (d.endsWith("-01") && col < 51) months.push(text(X, y0 - 14, 15, new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }), { fill: c.muted }));
+    if (!n) return;
+    (weeks[col] ??= []).push(rect(X, Y, s, c.squares[n >= 10 ? 4 : n >= 5 ? 3 : n >= 2 ? 2 : 1]));
+    if (streaks.best.n > 1 && d >= streaks.best.from && d <= streaks.best.to) glow.push(rect(X - 1.5, Y - 1.5, s + 3, c.squares[4], ` stroke="${c.text}" stroke-width="2"`));
   });
-  // tail first, so the head is drawn on top
-  for (let k = length - 1; k >= 0; k--) {
-    const size = k ? s - 1 - k * 0.9 : s + 3, o = (s - size) / 2;
-    out += `<g class="s" style="animation-delay:${(k * cellTime - loop).toFixed(3)}s">${rect(o, o, size, c.text)}${k ? "" : `<circle cx="${n1(s * 0.32)}" cy="${n1(s * 0.4)}" r="2.6" fill="${c.squares[3]}"/><circle cx="${n1(s * 0.68)}" cy="${n1(s * 0.4)}" r="2.6" fill="${c.squares[3]}"/>`}</g>`;
-  }
-  const X = 960;
-  out += `<path d="M942 84V${contribH - 32}" stroke="${c.border}" stroke-width="2"/>`;
-  out += show(0.6, text(X, 144, 68, num(total), { fill: c.accent, weight: 700 }) + text(X, 176, 18, `total since ${data.years[0].year}`, { fill: c.muted }));
-  const rows = [
-    ["Longest streak", `${streaks.best.n} days`, streaks.best.n ? `${day(streaks.best.from)} to` : "", streaks.best.n ? day(streaks.best.to) : ""],
-  ];
-  let y = 236;
-  rows.forEach(([k, v, a, b], i) => {
-    let t = text(X, y, 18, k, { fill: c.muted }) + text(X, y + 36, 32, v, { fill: c.text, weight: 700 });
-    if (a) t += text(X, y + 64, 16, a, { fill: c.muted }) + text(X, y + 86, 16, b, { fill: c.muted });
-    out += show(1 + i * 0.3, t);
-    y += a ? 136 : 90;
-  });
+  out += months.join("") + Object.entries(weeks).map(([w, g]) => show(0.3 + w * 0.05, g.join(""))).join("") + glow.map((g, i) => show(3.4 + i * 0.22, g)).join("");
+  out += text(x0, y0 + 7 * cell + 34, 18, `${num(days.reduce((n, d) => n + d[1], 0))} contributions in the last 12 months`, { fill: c.muted });
+  out += `<path d="M942 84V${contribH - 36}" stroke="${c.border}" stroke-width="2"/>`;
+  [
+    [num(total), `total since ${data.years[0].year}`],
+    [`${streaks.cur} ${streaks.cur === 1 ? "day" : "days"}`, "current streak"],
+    [`${streaks.best.n} days`, streaks.best.n ? `${short(streaks.best.from)} - ${short(streaks.best.to)}, longest` : "longest streak"],
+  ].forEach(([v, k], i) => (out += show(0.8 + i * 0.4, text(972, 116 + i * 78, 34, v, { fill: i ? c.text : c.accent, weight: 700 }) + text(972, 141 + i * 78, 16, k, { fill: c.muted }))));
   return out;
 }
 
 // ---------- 5. stats ----------
-const stats = [["Contribs", total], ["Active", activeDays], ["Best day", Math.max(0, ...allDays.map((d) => d[1]))], ["Repos", data.repos], ["Followers", data.followers], ["Stars", data.stars]].filter((s) => s[1] > 0).slice(0, 5);
+const stats = [["Contribs", total], ["Active", activeDays], ["Best day", Math.max(0, ...allDays.map((d) => d[1]))], ["Repos", data.repos], ["PRs", data.pullRequests ?? 0], ["Issues", data.issues ?? 0], ["Stars", data.stars], ["Followers", data.followers]].filter((s) => s[1] > 0).slice(0, 5);
 function statTowers(c) {
   let out = heading(c, "Stats", `since ${data.years[0].year}`, 630);
   const max = Math.log10(Math.max(...stats.map((s) => s[1])) + 1), colW = 558 / stats.length, b = 24, baseY = 352;
   stats.forEach(([label, v], i) => {
-    const h = Math.max(1, Math.round((Math.log10(v + 1) / max) * 8)), cx = 36 + colW * i + colW / 2;
+    const h = v && Math.max(1, Math.round((Math.log10(v + 1) / max) * 8)), cx = 36 + colW * i + colW / 2;
     for (let k = 0; k < h; k++) {
       const fill = c.squares[Math.min(4, 1 + Math.floor((k / 8) * 4))];
       out += show(0.2 + i * 0.25 + k * 0.1, [-1, 0, 1].map((m) => rect(cx - b / 2 + m * (b + 2), baseY - (k + 1) * (b + 2), b, fill)).join(""), "drop");
@@ -368,7 +315,7 @@ const half = cfg.stacks.filter((s) => !s.wide).map((s) => pic(s.id, "49%"));
 await writeFile(new URL("../README.md", dir), `<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->
 <div align="center">
 
-${[pic("header", "100%"), pic("about", "100%"), pic("contributions", "100%"), ...wide, half.join(" "), `${pic("stats", "49%")} ${pic("languages", "49%")}`, `<a href="mailto:${cfg.email}">${pic("email", "100%")}</a>`, pic("footer", "100%")].join("\n\n")}
+${[pic("header", "100%"), pic("about", "100%"), ...wide, half.join(" "), `${pic("stats", "49%")} ${pic("languages", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "100%")}</a>`, pic("footer", "100%")].join("\n\n")}
 
 </div>
 `);

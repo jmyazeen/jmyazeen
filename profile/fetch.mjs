@@ -21,7 +21,7 @@ const gql = async (query, variables) => {
 };
 
 const base = await gql(
-  `query($login:String!){user(login:$login){createdAt followers{totalCount} contributionsCollection{contributionYears}}}`,
+  `query($login:String!){user(login:$login){createdAt followers{totalCount} pullRequests{totalCount} issues{totalCount} contributionsCollection{contributionYears}}}`,
   { login }
 );
 
@@ -60,6 +60,8 @@ for (const r of repos) if (!r.isFork) for (const e of r.languages.edges) languag
 const out = {
   today: new Date().toISOString().slice(0, 10),
   followers: base.followers.totalCount,
+  pullRequests: base.pullRequests.totalCount,
+  issues: base.issues.totalCount,
   repos: repos.length,
   stars: repos.reduce((n, r) => n + r.stargazerCount, 0),
   languages,
