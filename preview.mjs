@@ -10,8 +10,9 @@ const page = async () => {
 createServer(async (q, r) => {
   const path = decodeURIComponent(q.url.split("?")[0]);
   try {
-    if (path === "/") return r.writeHead(200, { "content-type": "text/html" }).end(await page());
+    if (path === "/") { const html = await page(); return r.writeHead(200, { "content-type": "text/html" }).end(html); }
     if (!/^\/profile\/cards\/[\w-]+\.svg$/.test(path)) throw 0;
-    r.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "no-store" }).end(await readFile(new URL("." + path, import.meta.url)));
+    const svg = await readFile(new URL("." + path, import.meta.url)); // read first: the file is missing for a moment while cards are redrawn
+    r.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "no-store" }).end(svg);
   } catch { r.writeHead(404).end(); }
 }).listen(4321, "127.0.0.1", () => console.log("http://localhost:4321"));
