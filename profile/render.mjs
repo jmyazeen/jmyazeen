@@ -212,79 +212,73 @@ const streaks = (() => {
   return { best, cur };
 })();
 const day = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-// Every year as a calendar: one square per day, weeks run left to right, newest year first.
-const CELL = 16.4, COLS = 54, yearH = 28 + 7 * CELL + 22;
-const wall = [...data.years].reverse().map((y, yi) => {
-  const first = new Date(y.days[0][0] + "T00:00:00Z").getUTCDay();
-  return {
-    year: y.year, total: y.total, top: 84 + yi * yearH,
-    squares: y.days.map(([d, n], i) => ({ col: Math.floor((i + first) / 7), row: (i + first) % 7, level: d > data.today || !n ? 0 : n >= 12 ? 4 : n >= 5 ? 3 : n >= 2 ? 2 : 1 })),
-  };
-});
-const contribH = Math.round(84 + wall.length * yearH + 10);
+// One square per day with contributions, grouped by year, newest year first. The shade is how busy that day was.
+const wallCols = Math.max(38, Math.ceil(activeDays / 12)), wallCell = 872 / wallCols;
+const wall = [];
+let wallY = 84;
+for (const y of [...data.years].reverse()) {
+  const squares = y.days.filter(([d, n]) => n && d <= data.today).map(([, n]) => (n >= 12 ? 4 : n >= 5 ? 3 : n >= 2 ? 2 : 1));
+  wall.push({ year: y.year, total: y.total, squares, top: wallY });
+  wallY += 28 + Math.ceil(squares.length / wallCols) * wallCell + 22;
+}
+const contribH = Math.max(370, Math.round(wallY + 10));
 /**
- * The snake's route: in every year it always goes for the nearest filled square, then moves down to the next year
- * through the margin. A square empties when the head reaches it and fills again a few seconds later.
+ * The snake's route: along every row of squares, left to right and back, going round the year titles in the margin.
+ * A square disappears when the head reaches it and grows back a few seconds later.
  */
-const SNAKE = { speed: 13, start: 0.6, length: 7, regrow: 6 }; // speed in squares per second
+const SNAKE = { loop: 26, start: 0.6, travel: 24, length: 7, regrow: 6 };
 const route = (() => {
-  const pts = [], meals = new Map();
-  let col = -1, row = 0, steps = 0, across = true;
-  const point = (top) => pts.push({ x: 36 + col * CELL, y: top + 28 + row * CELL, steps });
-  const move = (c, r, top) => {
-    const h = () => { if (c !== col) { steps += Math.abs(c - col); col = c; across = true; point(top); } };
-    const v = () => { if (r !== row) { steps += Math.abs(r - row); row = r; across = false; point(top); } };
-    across ? (h(), v()) : (v(), h()); // keep going straight first
+  const colX = (i) => 36 + i * wallCell, pts = [], meals = new Map();
+  let right = true, dist = 0;
+  const go = (x, y) => {
+    const last = pts.at(-1);
+    if (last) dist += Math.abs(x - last.x) + Math.abs(y - last.y);
+    pts.push({ x, y, dist });
   };
-  point(wall[0].top);
   wall.forEach((w, wi) => {
-    const left = w.squares.filter((q) => q.level);
-    while (left.length) {
-      const d = (q) => Math.abs(q.col - col) + Math.abs(q.row - row) + q.col * 0.02;
-      const q = left.reduce((m, n) => (d(n) < d(m) ? n : m));
-      left.splice(left.indexOf(q), 1);
-      move(q.col, q.row, w.top);
-      meals.set(q, steps);
-    }
-    const next = wall[wi + 1], side = col > COLS / 2 ? COLS : -1;
-    move(side, row, w.top);
-    if (next) {
-      steps += 7 - row + (next.top - w.top) / CELL - 7;
-      row = 0;
-      point(next.top);
-      across = true;
+    const rows = Math.ceil(w.squares.length / wallCols);
+    for (let row = 0; row < rows; row++) {
+      const y = w.top + 28 + row * wallCell;
+      if (row === 0) go(colX(right ? -1 : wallCols), y);
+      go(colX(right ? 0 : wallCols - 1), y);
+      const from = dist;
+      go(colX(right ? wallCols - 1 : 0), y);
+      for (let col = 0; col < wallCols; col++) {
+        const i = row * wallCols + col;
+        if (i < w.squares.length) meals.set(`${wi}-${i}`, from + (right ? col : wallCols - 1 - col) * wallCell);
+      }
+      if (row === rows - 1) go(colX(right ? wallCols : -1), y);
+      right = !right;
     }
   });
-  const time = (n) => SNAKE.start + n / SNAKE.speed;
-  return { pts, meals, time, loop: Math.ceil(time(steps) + 3) };
+  const time = (d) => SNAKE.start + (d / dist) * (SNAKE.travel - SNAKE.start);
+  return { pts, meals, time, cellTime: time(wallCell) - time(0) };
 })();
 
 function contributions(c) {
-  const { length, regrow, speed } = SNAKE, { pts, meals, time, loop } = route, pct = (t) => `${((t / loop) * 100).toFixed(3)}%`, at = (p) => `transform:translate(${n1(p.x)}px,${n1(p.y)}px)`;
-  const first = pts[0], last = pts.at(-1), s = CELL - 2.6;
+  const { loop, length, regrow } = SNAKE, pct = (t) => `${((t / loop) * 100).toFixed(2)}%`, at = (p) => `transform:translate(${n1(p.x)}px,${n1(p.y)}px)`;
+  const { pts, meals, time, cellTime } = route, first = pts[0], last = pts.at(-1), s = wallCell - 3;
   let out = `<style>.e{animation:e ${loop}s linear infinite}@keyframes e{0%{opacity:1}.6%,${pct(regrow)}{opacity:0}${pct(regrow + 0.6)},100%{opacity:1}}
-.s{opacity:0;animation:s ${loop}s linear infinite}@keyframes s{0%{opacity:0;${at(first)}}${pct(time(0))}{opacity:1;${at(first)}}${pts.slice(1).map((p) => `${pct(time(p.steps))}{opacity:1;${at(p)}}`).join("")}${pct(time(last.steps) + 0.3)},100%{opacity:0;${at(last)}}}
+.s{opacity:0;animation:s ${loop}s linear infinite}@keyframes s{0%{opacity:0;${at(first)}}${pct(time(0))}{opacity:1;${at(first)}}${pts.slice(1).map((p) => `${pct(time(p.dist))}{opacity:1;${at(p)}}`).join("")}${pct(time(last.dist) + 0.3)},100%{opacity:0;${at(last)}}}
 @media (prefers-reduced-motion:reduce){.e,.s{animation:none}}</style>`;
-  out += heading(c, "Contributions", "1 square = 1 day", 1280);
-  for (const w of wall) {
+  out += heading(c, "Contributions", "1 square = 1 active day", 1280);
+  wall.forEach((w, wi) => {
     out += text(36, w.top + 14, 20, String(w.year), { fill: c.text, weight: 700 }) + text(98, w.top + 14, 18, `${num(w.total)} contributions`, { fill: c.muted });
-    for (const q of w.squares) {
-      const x = 36 + q.col * CELL, y = w.top + 28 + q.row * CELL;
-      out += rect(x, y, s, c.squares[0]);
-      if (q.level) out += rect(x, y, s, c.squares[q.level], ` class="e" style="animation-delay:${(time(meals.get(q)) - loop).toFixed(2)}s"`);
-    }
-  }
+    w.squares.forEach((level, i) => {
+      const x = 36 + (i % wallCols) * wallCell, y = w.top + 28 + Math.floor(i / wallCols) * wallCell;
+      out += rect(x, y, s, c.squares[0]) + rect(x, y, s, c.squares[level], ` class="e" style="animation-delay:${(time(meals.get(`${wi}-${i}`)) - loop).toFixed(2)}s"`);
+    });
+  });
   // tail first, so the head is drawn on top
   for (let k = length - 1; k >= 0; k--) {
-    const size = k ? s + 1 - k * 0.8 : s + 5, o = (s - size) / 2;
-    out += `<g class="s" style="animation-delay:${(k / speed - loop).toFixed(3)}s">${rect(o, o, size, c.text)}${k ? "" : `<circle cx="${n1(s * 0.32)}" cy="${n1(s * 0.4)}" r="2" fill="${c.squares[3]}"/><circle cx="${n1(s * 0.68)}" cy="${n1(s * 0.4)}" r="2" fill="${c.squares[3]}"/>`}</g>`;
+    const size = k ? s - 1 - k * 0.9 : s + 3, o = (s - size) / 2;
+    out += `<g class="s" style="animation-delay:${(k * cellTime - loop).toFixed(3)}s">${rect(o, o, size, c.text)}${k ? "" : `<circle cx="${n1(s * 0.32)}" cy="${n1(s * 0.4)}" r="2.6" fill="${c.squares[3]}"/><circle cx="${n1(s * 0.68)}" cy="${n1(s * 0.4)}" r="2.6" fill="${c.squares[3]}"/>`}</g>`;
   }
   const X = 960;
   out += `<path d="M942 84V${contribH - 32}" stroke="${c.border}" stroke-width="2"/>`;
   out += show(0.6, text(X, 144, 68, num(total), { fill: c.accent, weight: 700 }) + text(X, 176, 18, `total since ${data.years[0].year}`, { fill: c.muted }));
   const rows = [
     ["Longest streak", `${streaks.best.n} days`, streaks.best.n ? `${day(streaks.best.from)} to` : "", streaks.best.n ? day(streaks.best.to) : ""],
-    ["Active days", num(activeDays)],
   ];
   let y = 236;
   rows.forEach(([k, v, a, b], i) => {
