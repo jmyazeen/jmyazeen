@@ -225,10 +225,10 @@ const calendar = [...data.years].reverse().map((year, yi) => {
 });
 /**
  * The dragon's flight: in every year it goes for the nearest filled square, then flies down the margin to the next year.
- * The route is one path with rounded corners. The body is a dash sliding along it and the head follows the same path.
+ * The route is one path with rounded corners. Every part of the dragon follows it.
  * A square empties when the head reaches it and fills again a few seconds later.
  */
-const DRAGON = { speed: 230, start: 0.6, regrow: 7, body: 300 }; // speed in pixels per second, body length in pixels
+const DRAGON = { speed: 230, start: 0.6, regrow: 7, body: 370 }; // speed in pixels per second, body length in pixels
 const flight = (() => {
   const pts = [], stops = [];
   let col = -1, row = 0, dir = [1, 0], y0 = calendar[0].y0;
@@ -286,44 +286,65 @@ const flight = (() => {
   return { d, total, meals: new Map(stops.map(([day, i]) => [day, time(lengthAt[i])])), end: time(total), loop: Math.ceil(time(total) + 2) };
 })();
 
-/** An eastern dragon seen from above: one smooth tapering body, gold back plates, antlers, whiskers and a mane. */
+/**
+ * An eastern dragon seen from above. Every part is its own shape on the same path: scale rings,
+ * spikes, legs and tail flame each follow the head a little later.
+ */
 function dragon(c) {
-  const len = DRAGON.body, far = Math.ceil(flight.total + 2 * len);
-  const layer = (from, width, colour, extra = "") => `<use href="#r" class="b" stroke="${colour}" stroke-width="${n1(width)}" stroke-dasharray="0 ${n1(len * from)} ${n1(len * (1 - from))} ${far}"${extra}/>`;
-  // from tail (0) to neck (1): short wide dashes on top of long thin ones make the taper
-  const steps = 14, taper = (w) => Array.from({ length: steps }, (_, i) => [i / steps * 0.94, w * (0.14 + 0.86 * ((i + 1) / steps) ** 0.7)]);
-  let out = `<defs><path id="r" d="${flight.d}" fill="none"/><linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B80F16"/><stop offset=".55" stop-color="#F0222A"/><stop offset="1" stop-color="#FF5348"/></linearGradient></defs>`;
-  out += taper(23).map(([f, w]) => layer(f, w + 6, c.card)).join("");
-  out += taper(23).map(([f, w]) => layer(f, w, "#8F0A10")).join("");
-  out += taper(17).map(([f, w]) => layer(f, w, "#E1141A")).join("");
-  out += taper(6).map(([f, w]) => layer(f, w, "#FF5A4E")).join("");
-  // back plates
-  const plates = [];
-  for (let l = len * 0.16; l < len - 14; l += 10) plates.push("3.2 6.8");
-  out += `<use href="#r" class="b" stroke="#FFC857" stroke-width="5" stroke-dasharray="0 ${n1(len * 0.16)} ${plates.join(" ")} 0 ${far}"/>`;
-  const both = (draw) => draw(1) + draw(-1);
-  out += `<g class="d"><g class="m">` +
-    both((m) => `<path d="M-2 ${m * 9}C-14 ${m * 20} -26 ${m * 17} -38 ${m * 22}C-30 ${m * 14} -30 ${m * 12} -42 ${m * 11}C-30 ${m * 8} -28 ${m * 5} -36 ${m * 2}L-4 0z" fill="#FF8A2B" stroke="${c.card}" stroke-width="1.5"/><path d="M-2 ${m * 8}C-12 ${m * 15} -20 ${m * 13} -29 ${m * 15}C-22 ${m * 10} -22 ${m * 8} -30 ${m * 6}L-4 ${m * 1}z" fill="#FFC857"/>`) + `</g>` +
-    // antlers
-    both((m) => `<path d="M2 ${m * 9}C-6 ${m * 17} -15 ${m * 20} -27 ${m * 28}M-10 ${m * 18.6}C-14 ${m * 25} -14 ${m * 28} -13 ${m * 33}" fill="none" stroke="${c.card}" stroke-width="7" stroke-linecap="round"/><path d="M2 ${m * 9}C-6 ${m * 17} -15 ${m * 20} -27 ${m * 28}M-10 ${m * 18.6}C-14 ${m * 25} -14 ${m * 28} -13 ${m * 33}" fill="none" stroke="#FFE2A0" stroke-width="3.6" stroke-linecap="round"/>`) +
-    // whiskers
-    both((m) => `<path class="k" d="M29 ${m * 6}C33 ${m * 17} 22 ${m * 24} 8 ${m * 27}" fill="none" stroke="#FFC857" stroke-width="2" stroke-linecap="round"/>`) +
-    // skull, snout, brow, eyes, nostrils
-    `<path d="M-14 0C-14 -11 -6 -16 4 -14C10 -13 13 -10 18 -9C23 -9.5 28 -10 32 -7C35 -5 36 -2 36 0C36 2 35 5 32 7C28 10 23 9.5 18 9C13 10 10 13 4 14C-6 16 -14 11 -14 0z" fill="url(#h)" stroke="${c.card}" stroke-width="2.4"/>` +
-    `<path d="M-11 0L-2 -4L6 -2.5L26 -2L30 0L26 2L6 2.5L-2 4z" fill="#A20C13"/><path d="M-6 0L2 -2L12 0L2 2z" fill="#FFC857"/>` +
-    both((m) => `<path d="M0 ${m * 11.5}C6 ${m * 13} 12 ${m * 10} 16 ${m * 6}C10 ${m * 6} 4 ${m * 6.5} 0 ${m * 11.5}z" fill="#FFF3C4"/><ellipse cx="9" cy="${m * 8.4}" rx="2.6" ry="1.5" fill="#140A0B" transform="rotate(${m * -32} 9 ${m * 8.4})"/><path d="M-3 ${m * 12.8}C5 ${m * 15.5} 13 ${m * 11.5} 18 ${m * 5}" fill="none" stroke="#7A060B" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="30.5" cy="${m * 3.6}" rx="1.8" ry="1.2" fill="#4A0407"/>`) + `</g>`;
+  const len = DRAGON.body, far = Math.ceil(flight.total + 2 * len), W = 27, both = (draw) => draw(1) + draw(-1);
+  /** How thick the body is at p (0 tail, 1 neck): slim tail, full belly, slightly slimmer neck. */
+  const girth = (p) => (0.12 + 0.88 * Math.min(1, p / 0.62) ** 0.8) * (p > 0.8 ? 1 - (p - 0.8) * 0.7 : 1);
+  /** A shape that follows the head, `back` pixels behind it. */
+  const follow = (back, body) => `<g class="d" style="animation-delay:${(back / DRAGON.speed - flight.loop).toFixed(3)}s">${body}</g>`;
+
+  let out = `<defs><linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A50C13"/><stop offset=".5" stop-color="#EE2028"/><stop offset="1" stop-color="#FF5A4A"/></linearGradient>
+<linearGradient id="g" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".45" stop-color="#FFB72E"/><stop offset="1" stop-color="#F0480F"/></linearGradient>
+<linearGradient id="q" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF6CF"/><stop offset=".35" stop-color="#FFC02E"/><stop offset=".75" stop-color="#FF5A14"/><stop offset="1" stop-color="#E1141A" stop-opacity="0"/></linearGradient>
+<radialGradient id="o"><stop offset="0" stop-color="#FF4A1C" stop-opacity=".5"/><stop offset="1" stop-color="#FF4A1C" stop-opacity="0"/></radialGradient></defs>`;
+
+  // glow under the head, tail flame, legs (under the body)
+  out += follow(0, `<circle r="74" fill="url(#o)"/>`);
+  out += follow(len - 6, `<g class="m"><path d="M10 0C0 -9 -8 -5 -16 -15C-17 -8 -20 -7 -32 -9C-26 -4 -27 -1 -40 0C-27 1 -26 4 -32 9C-20 7 -17 8 -16 15C-8 5 0 9 10 0z" fill="url(#g)" stroke="${c.card}" stroke-width="2"/><path d="M6 0C-2 -4 -8 -2 -22 0C-8 2 -2 4 6 0z" fill="#FFF1B8"/></g>`);
+  const leg = (phase) => both((m) => `<g class="l" style="animation-delay:${(phase + (m > 0 ? 0 : -0.45)).toFixed(2)}s"><path d="M4 ${m * 8}C8 ${m * 16} 2 ${m * 22} 8 ${m * 27}" fill="none" stroke="${c.card}" stroke-width="13" stroke-linecap="round"/><path d="M8 ${m * 26}l10 ${m * -2}M8 ${m * 27}l10 ${m * 4}M8 ${m * 27}l4 ${m * 10}M7 ${m * 27}l-7 ${m * 5}" stroke="${c.card}" stroke-width="6" stroke-linecap="round"/><path d="M4 ${m * 8}C8 ${m * 16} 2 ${m * 22} 8 ${m * 27}" fill="none" stroke="#C81018" stroke-width="8.5" stroke-linecap="round"/><path d="M8 ${m * 26}l10 ${m * -2}M8 ${m * 27}l10 ${m * 4}M8 ${m * 27}l4 ${m * 10}M7 ${m * 27}l-7 ${m * 5}" stroke="#FFE2A0" stroke-width="2.8" stroke-linecap="round"/></g>`);
+  out += follow(len * 0.6, leg(0)) + follow(len * 0.2, leg(-0.3));
+
+  // body: one scale ring every few pixels, from the tail up, each overlapping the one behind it
+  const gap = 6.5, rings = [];
+  for (let back = len - 4; back > 4; back -= gap) rings.push([back, (W / 2) * girth(1 - back / len)]);
+  out += rings.filter((_, i) => i % 2 === 0).map(([back, h]) => follow(back, `<ellipse rx="${n1(h * 0.5 + 8)}" ry="${n1(h + 2.4)}" fill="${c.card}"/>`)).join("");
+  out += rings.map(([back, h]) => follow(back, `<path d="M-5 ${n1(-h)}C${n1(h * 0.55 + 2)} ${n1(-h * 0.9)} ${n1(h * 0.55 + 2)} ${n1(h * 0.9)} -5 ${n1(h)}z" fill="#D8141C" stroke="#7E070D" stroke-width="1.5"/><path d="M-3 ${n1(-h * 0.5)}C${n1(h * 0.5)} ${n1(-h * 0.4)} ${n1(h * 0.5)} ${n1(h * 0.4)} -3 ${n1(h * 0.5)}z" fill="#F8414A"/>`)).join("");
+
+  // back spikes, biggest in the middle
+  for (let back = 30; back < len - 10; back += 13) {
+    const k = 0.35 + 0.75 * girth(1 - back / len);
+    out += follow(back, `<path transform="scale(${k.toFixed(2)})" d="M9 0C2 -6 -3 -5 -13 0C-3 5 2 6 9 0z" fill="url(#g)" stroke="#7E070D" stroke-width="1.6"/>`);
+  }
+
+  // head
+  const antler = (m) => `M0 ${m * 9}C-8 ${m * 17} -18 ${m * 19} -33 ${m * 30}M-9 ${m * 16.5}C-12 ${m * 23} -11 ${m * 28} -14 ${m * 35}M-20 ${m * 21}C-27 ${m * 20} -33 ${m * 21} -38 ${m * 19}`;
+  out += follow(0, `<g transform="scale(1.22)"><g class="q"><path d="M34 0C46 -13 58 -9 70 -15C68 -8 82 -8 98 0C82 8 68 8 70 15C58 9 46 13 34 0z" fill="url(#q)"/><path d="M34 0C44 -6 54 -4 72 0C54 4 44 6 34 0z" fill="#FFF6CF"/></g><g class="m">` +
+    both((m) => `<path d="M-2 ${m * 9}C-12 ${m * 19} -22 ${m * 17} -34 ${m * 25}C-28 ${m * 17} -32 ${m * 15} -46 ${m * 17}C-36 ${m * 11} -36 ${m * 8} -50 ${m * 5}C-38 ${m * 4} -34 ${m * 2} -38 0L-4 0z" fill="#E8430F" stroke="${c.card}" stroke-width="2"/><path d="M-2 ${m * 8}C-12 ${m * 15} -20 ${m * 13} -29 ${m * 18}C-24 ${m * 12} -27 ${m * 10} -38 ${m * 10}C-28 ${m * 6} -28 ${m * 4} -36 ${m * 2}L-4 ${m * 1}z" fill="#FFB72E"/><path d="M-3 ${m * 6}C-11 ${m * 9} -17 ${m * 8} -25 ${m * 9}C-18 ${m * 5} -18 ${m * 4} -25 ${m * 2}L-4 ${m * 1}z" fill="#FFEBAF"/>`) + `</g>` +
+    both((m) => `<path d="${antler(m)}" fill="none" stroke="${c.card}" stroke-width="7.5" stroke-linecap="round"/><path d="${antler(m)}" fill="none" stroke="#C98A2B" stroke-width="4.4" stroke-linecap="round"/><path d="${antler(m)}" fill="none" stroke="#FFE9B0" stroke-width="2.4" stroke-linecap="round"/>`) +
+    both((m) => `<path class="k" d="M30 ${m * 7}C40 ${m * 17} 30 ${m * 27} 14 ${m * 27}C4 ${m * 27} -2 ${m * 31} -10 ${m * 37}" fill="none" stroke="${c.card}" stroke-width="4.4" stroke-linecap="round"/><path class="k" d="M30 ${m * 7}C40 ${m * 17} 30 ${m * 27} 14 ${m * 27}C4 ${m * 27} -2 ${m * 31} -10 ${m * 37}" fill="none" stroke="#FFC857" stroke-width="2" stroke-linecap="round"/>`) +
+    // ears, then skull and snout
+    both((m) => `<path d="M-4 ${m * 11}C-10 ${m * 19} -16 ${m * 19} -21 ${m * 17}C-16 ${m * 14} -14 ${m * 11} -12 ${m * 7}z" fill="#C81018" stroke="${c.card}" stroke-width="1.6"/>`) +
+    `<path d="M-15 0C-15 -11 -7 -17 3 -15.5C9 -14.5 12 -11 17 -9.5C22 -9.5 25 -11.5 30 -10C35 -8 38 -4 38 0C38 4 35 8 30 10C25 11.5 22 9.5 17 9.5C12 11 9 14.5 3 15.5C-7 17 -15 11 -15 0z" fill="url(#h)" stroke="${c.card}" stroke-width="2.6"/>` +
+    both((m) => `<path d="M3 ${m * 15}C9 ${m * 14} 12 ${m * 11} 17 ${m * 9}C22 ${m * 9} 25 ${m * 11} 30 ${m * 9.5}C33 ${m * 8.5} 35 ${m * 7} 36.5 ${m * 4.5}C31 ${m * 7.5} 24 ${m * 6} 18 ${m * 6.5}C12 ${m * 8} 8 ${m * 11} 3 ${m * 15}z" fill="#8E0A11"/>`) +
+    `<path d="M-12 0L-5 -4.5L4 -2.5L14 -4L28 -2.4L32 0L28 2.4L14 4L4 2.5L-5 4.5z" fill="#B50E15"/><path d="M-8 0L-1 -2.8L8 0L-1 2.8zM11 0L16 -1.8L22 0L16 1.8z" fill="url(#g)"/>` +
+    both((m) => `<path d="M-3 ${m * 11}C3 ${m * 14} 10 ${m * 11} 14.5 ${m * 5.8}C8 ${m * 5} 2 ${m * 6} -3 ${m * 11}z" fill="#FFF3B0"/><path d="M1 ${m * 11}C5 ${m * 11.6} 9 ${m * 9.6} 11 ${m * 6.4}C6 ${m * 6} 3 ${m * 7} 1 ${m * 11}z" fill="#FF9A1F"/><ellipse cx="6.4" cy="${m * 8.8}" rx="3.2" ry="1" fill="#140A0B" transform="rotate(${m * -35} 6.4 ${m * 8.8})"/><path d="M-6 ${m * 13.4}C2 ${m * 16.5} 11 ${m * 12.5} 17 ${m * 5}" fill="none" stroke="#6E050A" stroke-width="2.8" stroke-linecap="round"/><path d="M28 ${m * 5}q3 ${m * 2.6} 5 ${m * -1}" fill="none" stroke="#4A0407" stroke-width="2" stroke-linecap="round"/>`) + `</g>`);
   return out;
 }
 
 function contributions(c) {
   const x0 = 36, s = cell - 3, { loop, meals } = flight, pct = (t) => `${((t / loop) * 100).toFixed(3)}%`;
   let out = `<style>.e{animation:e ${loop}s linear infinite}@keyframes e{0%{opacity:1}.4%,${pct(DRAGON.regrow)}{opacity:0}${pct(DRAGON.regrow + 0.5)},100%{opacity:1}}
-.b{opacity:0;animation:b ${loop}s linear infinite}.d{opacity:0;offset-path:path("${flight.d}");offset-rotate:auto;offset-anchor:0 0;transform-origin:0 0;animation:d ${loop}s linear infinite}
-@keyframes b{0%{opacity:0;stroke-dashoffset:${DRAGON.body}}${pct(DRAGON.start)}{opacity:1;stroke-dashoffset:${DRAGON.body}}${pct(flight.end)}{opacity:1;stroke-dashoffset:${n1(DRAGON.body - flight.total)}}${pct(flight.end + 0.5)},100%{opacity:0;stroke-dashoffset:${n1(DRAGON.body - flight.total)}}}
+.d{opacity:0;offset-path:path("${flight.d}");offset-rotate:auto;offset-anchor:0 0;transform-origin:0 0;animation:d ${loop}s linear infinite}
 @keyframes d{0%{opacity:0;offset-distance:0}${pct(DRAGON.start)}{opacity:1;offset-distance:0}${pct(flight.end)}{opacity:1;offset-distance:100%}${pct(flight.end + 0.5)},100%{opacity:0;offset-distance:100%}}
 .m{animation:m .7s ease-in-out infinite alternate}@keyframes m{from{transform:scale(1.06,.86)}to{transform:scale(.94,1.06)}}
+.l{animation:l .9s ease-in-out infinite alternate}@keyframes l{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+.q{transform-origin:34px 0;animation:q 4.2s ease-in-out infinite}@keyframes q{0%,52%{opacity:0;transform:scale(.1,.4)}58%{opacity:1;transform:scale(1.05,1)}64%{transform:scale(.82,1.15)}70%{transform:scale(1.1,.9)}76%{transform:scale(.85,1.1)}82%{opacity:1;transform:scale(1,.9)}90%,100%{opacity:0;transform:scale(1.2,.5)}}
 .k{animation:k .9s ease-in-out infinite alternate}@keyframes k{from{transform:scaleY(.82)}}
-@media (prefers-reduced-motion:reduce){.e,.b,.d,.m,.k{animation:none}}</style>`;
+@media (prefers-reduced-motion:reduce){.e,.d,.m,.k,.l,.q{animation:none}}</style>`;
   out += heading(c, "Streak", `${num(total)} contributions`, 1280);
   // all empty squares in one shape, under everything that moves
   let empty = "", filled = "";
