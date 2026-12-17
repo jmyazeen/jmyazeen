@@ -19,7 +19,8 @@
       "tools": [
         ["kalilinux", "Kali Linux"], ["nmap", "Nmap"], ["wireshark", "Wireshark"], ["burpsuite", "Burp Suite"], ["metasploit", "Metasploit"], ["owasp", "OWASP"], ["zap", "ZAP"], ["hashcat", "Hashcat"], ["snort", "Snort"], ["splunk", "Splunk"],
         ["elasticstack", "Elastic"], ["trivy", "Trivy"], ["snyk", "Snyk"], ["sonarqubeserver", "SonarQube"], ["falco", "Falco"], ["virustotal", "VirusTotal"], ["cloudflare", "Cloudflare"], ["vault", "Vault"], ["fortinet", "Fortinet"], ["paloaltonetworks", "Palo Alto"],
-        ["pfsense", "pfSense"], ["wireguard", "WireGuard"], ["openvpn", "OpenVPN"], ["openssl", "OpenSSL"], ["gnuprivacyguard", "GnuPG"], ["keycloak", "Keycloak"], ["okta", "Okta"], ["linux", "Linux"], ["gnubash", "Bash"], ["jsonwebtokens", "JWT"]
+        ["pfsense", "pfSense"], ["wireguard", "WireGuard"], ["openvpn", "OpenVPN"], ["openssl", "OpenSSL"], ["gnuprivacyguard", "GnuPG"], ["keycloak", "Keycloak"], ["okta", "Okta"], ["linux", "Linux"], ["gnubash", "Bash"], ["jsonwebtokens", "JWT"],
+        ["parrotsecurity", "Parrot OS"], ["qualys", "Qualys"], ["cisco", "Cisco"], ["opnsense", "OPNsense"], ["auth0", "Auth0"], ["webauthn", "WebAuthn"], ["torproject", "Tor"]
       ]
     },
     {

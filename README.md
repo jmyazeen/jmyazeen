@@ -5,7 +5,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="100%" alt="About: building AI agents and software at JM TECH GLOBAL; shipped the new black and gold jmtechglobal.com; working across cyber security, full stack and AI; joined GitHub and pushed the first repo"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/security-dark.svg"><img src="profile/cards/security-light.svg" width="100%" alt="Cyber security: Kali Linux, Nmap, Wireshark, Burp Suite, Metasploit, OWASP, ZAP, Hashcat, Snort, Splunk, Elastic, Trivy, Snyk, SonarQube, Falco, VirusTotal, Cloudflare, Vault, Fortinet, Palo Alto, pfSense, WireGuard, OpenVPN, OpenSSL, GnuPG, Keycloak, Okta, Linux, Bash, JWT"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/security-dark.svg"><img src="profile/cards/security-light.svg" width="100%" alt="Cyber security: Kali Linux, Nmap, Wireshark, Burp Suite, Metasploit, OWASP, ZAP, Hashcat, Snort, Splunk, Elastic, Trivy, Snyk, SonarQube, Falco, VirusTotal, Cloudflare, Vault, Fortinet, Palo Alto, pfSense, WireGuard, OpenVPN, OpenSSL, GnuPG, Keycloak, Okta, Linux, Bash, JWT, Parrot OS, Qualys, Cisco, OPNsense, Auth0, WebAuthn, Tor"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/fullstack-dark.svg"><img src="profile/cards/fullstack-light.svg" width="100%" alt="Full stack web development: HTML5, CSS, JavaScript, TypeScript, React, Next.js, Vite, Tailwind, Redux, Framer, Node.js, Express, MongoDB, Postgres, MySQL, Firebase, GraphQL, Docker, Git, Vercel"></picture>
 
