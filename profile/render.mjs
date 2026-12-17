@@ -212,28 +212,33 @@ const streaks = (() => {
   return { best, cur };
 })();
 const short = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const contribH = 340;
-/** The last 12 months as a calendar, then the longest streak lights up day by day. */
+const yearH = 176, contribH = 84 + data.years.length * yearH + 4;
+/** Every year as a calendar, newest first, then the longest streak lights up day by day. */
 function contributions(c) {
-  const end = allDays.length, from = Math.max(0, end - 365), first = new Date(allDays[from][0] + "T00:00:00Z").getUTCDay();
-  const days = allDays.slice(from), cell = 16.4, x0 = 36, y0 = 136, s = cell - 2.6, weeks = {}, months = [];
-  let out = heading(c, "Streak", "last 12 months", 1280), glow = [];
-  days.forEach(([d, n], i) => {
-    const k = i + first, col = Math.floor(k / 7), X = x0 + col * cell, Y = y0 + (k % 7) * cell;
-    out += rect(X, Y, s, c.squares[0]);
-    if (d.endsWith("-01") && col < 51) months.push(text(X, y0 - 14, 15, new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }), { fill: c.muted }));
-    if (!n) return;
-    (weeks[col] ??= []).push(rect(X, Y, s, c.squares[n >= 10 ? 4 : n >= 5 ? 3 : n >= 2 ? 2 : 1]));
-    if (streaks.best.n > 1 && d >= streaks.best.from && d <= streaks.best.to) glow.push(rect(X - 1.5, Y - 1.5, s + 3, c.squares[4], ` stroke="${c.text}" stroke-width="2"`));
+  const cell = 16.4, x0 = 36, s = cell - 2.6, glow = [];
+  let out = heading(c, "Streak", `${num(total)} contributions`, 1280);
+  [...data.years].reverse().forEach((year, yi) => {
+    const top = 84 + yi * yearH, y0 = top + 34, first = new Date(year.days[0][0] + "T00:00:00Z").getUTCDay(), weeks = {};
+    year.days.forEach(([d, n], i) => {
+      const k = i + first, col = Math.floor(k / 7), X = x0 + col * cell, Y = y0 + (k % 7) * cell;
+      out += rect(X, Y, s, c.squares[0]);
+      if (d.endsWith("-01") && !d.endsWith("-01-01")) out += text(X, y0 - 12, 15, new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3), { fill: c.muted });
+      if (!n || d > data.today) return;
+      (weeks[col] ??= []).push(rect(X, Y, s, c.squares[n >= 8 ? 4 : n >= 3 ? 3 : 2]));
+      if (streaks.best.n > 1 && d >= streaks.best.from && d <= streaks.best.to) glow.push(rect(X - 1.5, Y - 1.5, s + 3, c.squares[4], ` stroke="${c.text}" stroke-width="2"`));
+    });
+    out += text(x0, y0 - 12, 17, String(year.year), { fill: c.text, weight: 700 });
+    out += Object.entries(weeks).map(([w, g]) => show(0.3 + yi * 0.4 + w * 0.05, g.join(""))).join("");
   });
-  out += months.join("") + Object.entries(weeks).map(([w, g]) => show(0.3 + w * 0.05, g.join(""))).join("") + glow.map((g, i) => show(3.4 + i * 0.22, g)).join("");
-  out += text(x0, y0 + 7 * cell + 34, 18, `${num(days.reduce((n, d) => n + d[1], 0))} contributions in the last 12 months`, { fill: c.muted });
+  out += glow.map((g, i) => show(4 + i * 0.22, g)).join("");
   out += `<path d="M942 84V${contribH - 36}" stroke="${c.border}" stroke-width="2"/>`;
-  [
+  const figures = [
     [num(total), `total since ${data.years[0].year}`],
-    [`${streaks.cur} ${streaks.cur === 1 ? "day" : "days"}`, "current streak"],
+    [num(activeDays), "active days"],
     [`${streaks.best.n} days`, streaks.best.n ? `${short(streaks.best.from)} - ${short(streaks.best.to)}, longest` : "longest streak"],
-  ].forEach(([v, k], i) => (out += show(0.8 + i * 0.4, text(972, 116 + i * 78, 34, v, { fill: i ? c.text : c.accent, weight: 700 }) + text(972, 141 + i * 78, 16, k, { fill: c.muted }))));
+    [`${streaks.cur} ${streaks.cur === 1 ? "day" : "days"}`, "current streak"],
+  ], step = (contribH - 120) / figures.length;
+  figures.forEach(([v, k], i) => (out += show(0.8 + i * 0.4, text(972, 138 + i * step, i ? 40 : 64, v, { fill: i ? c.text : c.accent, weight: 700 }) + text(972, 168 + i * step, 17, k, { fill: c.muted }))));
   return out;
 }
 
