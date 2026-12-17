@@ -215,25 +215,111 @@ const short = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { da
 const cell = 22.4, yearH = 34 + 7 * cell + 22, contribH = Math.round(190 + data.years.length * yearH + 8);
 /** The first and last day worth drawing: nothing before the account existed, nothing after today. */
 const since = data.createdAt ?? data.years[0].days[0][0];
-/** Every year as a calendar, newest first, then the longest streak lights up day by day. */
-function contributions(c) {
-  const x0 = 36, s = cell - 3, glow = [];
-  let out = heading(c, "Streak", `${num(total)} contributions`, 1280);
-  [...data.years].reverse().forEach((year, yi) => {
-    const top = 190 + yi * yearH, y0 = top + 34, first = new Date(year.days[0][0] + "T00:00:00Z").getUTCDay(), weeks = {};
-    year.days.forEach(([d, n], i) => {
-      if (d < since || d > data.today) return;
-      const k = i + first, col = Math.floor(k / 7), X = x0 + col * cell, Y = y0 + (k % 7) * cell;
-      out += rect(X, Y, s, c.squares[0]);
-      if (d.endsWith("-01") && !d.endsWith("-01-01")) out += text(X, y0 - 12, 16, new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3), { fill: c.muted });
-      if (!n) return;
-      (weeks[col] ??= []).push(rect(X, Y, s, c.squares[n >= 8 ? 4 : n >= 3 ? 3 : 2]));
-      if (streaks.best.n > 1 && d >= streaks.best.from && d <= streaks.best.to) glow.push(rect(X - 1.5, Y - 1.5, s + 3, c.squares[4], ` stroke="${c.text}" stroke-width="2"`));
-    });
-    out += text(x0, y0 - 12, 17, String(year.year), { fill: c.text, weight: 700 });
-    out += Object.entries(weeks).map(([w, g]) => show(0.3 + yi * 0.4 + w * 0.05, g.join(""))).join("");
+// Every year as a calendar, newest first.
+const calendar = [...data.years].reverse().map((year, yi) => {
+  const first = new Date(year.days[0][0] + "T00:00:00Z").getUTCDay();
+  return {
+    year: year.year, y0: 190 + yi * yearH + 34,
+    days: year.days.map(([d, n], i) => ({ d, n, col: Math.floor((i + first) / 7), row: (i + first) % 7 })).filter((q) => q.d >= since && q.d <= data.today),
+  };
+});
+/**
+ * The dragon's flight: in every year it goes for the nearest filled square, then flies down the margin to the next year.
+ * A square empties when the head reaches it and fills again a few seconds later.
+ */
+const DRAGON = { speed: 12, start: 0.6, regrow: 7, body: 15 }; // speed in squares per second
+const flight = (() => {
+  const pts = [], meals = new Map();
+  let col = -1, row = 0, dist = 0, across = true;
+  const point = (y0) => pts.push({ x: 36 + (col + 0.5) * cell - 1.5, y: y0 + (row + 0.5) * cell - 1.5, t: DRAGON.start + dist / DRAGON.speed });
+  const move = (c, w, y0) => {
+    const h = () => { if (c !== col) { dist += Math.abs(c - col); col = c; across = true; point(y0); } };
+    const v = () => { if (w !== row) { dist += Math.abs(w - row); row = w; across = false; point(y0); } };
+    across ? (h(), v()) : (v(), h()); // keep going straight first
+  };
+  point(calendar[0].y0);
+  calendar.forEach((year, i) => {
+    const left = year.days.filter((q) => q.n);
+    const far = (q) => Math.abs(q.col - col) + Math.abs(q.row - row) + q.col * 0.02;
+    while (left.length) {
+      const q = left.reduce((m, n) => (far(n) < far(m) ? n : m));
+      left.splice(left.indexOf(q), 1);
+      move(q.col, q.row, year.y0);
+      meals.set(q.d, DRAGON.start + dist / DRAGON.speed);
+    }
+    move(col > 26 ? 53.2 : -1, row, year.y0);
+    const next = calendar[i + 1];
+    if (next) {
+      dist += (next.y0 - year.y0) / cell - row;
+      row = 0;
+      point(next.y0);
+      across = false;
+    }
   });
-  out += glow.map((g, i) => show(4 + i * 0.22, g)).join("");
+  return { pts, meals, loop: Math.ceil(pts.at(-1).t + 3) };
+})();
+/** Position and heading at every turn. The heading always takes the short way round. */
+const flightKeyframes = (() => {
+  const { pts, loop } = flight, pct = (t) => `${((t / loop) * 100).toFixed(3)}%`, stops = [];
+  const at = (t, x, y, a, o = 1) => stops.push(`${pct(t)}{opacity:${o};transform:translate(${n1(x)}px,${n1(y)}px) rotate(${a}deg)}`);
+  let angle = 0;
+  at(0, pts[0].x, pts[0].y, 0, 0);
+  pts.forEach((p, i) => {
+    const q = pts[i + 1];
+    at(p.t, p.x, p.y, angle);
+    if (!q) return;
+    const to = Math.abs(q.x - p.x) > Math.abs(q.y - p.y) ? (q.x > p.x ? 0 : 180) : q.y > p.y ? 90 : 270;
+    const turn = ((((to - angle) % 360) + 540) % 360) - 180;
+    if (!turn) return;
+    angle += turn;
+    const k = Math.min(0.45, 0.04 / (q.t - p.t));
+    at(p.t + (q.t - p.t) * k, p.x + (q.x - p.x) * k, p.y + (q.y - p.y) * k, angle);
+  });
+  const end = pts.at(-1);
+  at(end.t + 0.4, end.x, end.y, angle, 0);
+  stops.push(`100%{opacity:0;transform:translate(${n1(end.x)}px,${n1(end.y)}px) rotate(${angle}deg)}`);
+  return stops.join("");
+})();
+
+/** Seen from above, facing right, so it reads the same in every direction. */
+function dragon(c) {
+  const red = "#E1141A", deep = "#8E0B10", gold = "#FFC24B", line = `stroke="${c.text}" stroke-width="1.4" stroke-linejoin="round"`;
+  const part = (k, body) => `<g class="d" style="animation-delay:${((k * 0.62) / DRAGON.speed - flight.loop).toFixed(3)}s">${body}</g>`;
+  let out = "";
+  for (let k = DRAGON.body; k >= 1; k--) {
+    const w = 12.5 - k * 0.58; // half width, thinner towards the tail
+    let body = `<ellipse rx="${n1(w * 0.95 + 2)}" ry="${n1(w)}" fill="${k % 2 ? red : deep}" ${line}/><path d="M${n1(w * 0.6)} 0L${n1(-w * 0.6)} ${n1(-w * 0.42)}V${n1(w * 0.42)}z" fill="${gold}"/>`;
+    if (k === DRAGON.body) body = `<path d="M8 0L-4 -9L-1 0L-4 9z" fill="${gold}" ${line}/>` + body;
+    if (k === 4) body = [1, -1].map((m) => `<g class="w"><path d="M8 ${m * 7}C6 ${m * 24} -4 ${m * 33} -20 ${m * 36}C-14 ${m * 29} -15 ${m * 25} -22 ${m * 22}C-15 ${m * 19} -14 ${m * 15} -18 ${m * 11}L-8 ${m * 7}z" fill="${deep}" ${line}/><path d="M6 ${m * 9}L-15 ${m * 32}M2 ${m * 9}L-17 ${m * 21}" stroke="${gold}" stroke-width="1.4"/></g>`).join("") + body;
+    out += part(k, body);
+  }
+  out += part(0,
+    `<g class="f"><path d="M20 0C28 -10 36 -6 48 0C36 6 28 10 20 0z" fill="${gold}"/><path d="M20 0C27 -5 32 -3 39 0C32 3 27 5 20 0z" fill="#FF6A1A"/></g>` +
+    [1, -1].map((m) => `<path d="M-4 ${m * 8}L-20 ${m * 17}L-11 ${m * 5}z" fill="${gold}" ${line}/>`).join("") +
+    `<path d="M-12 0C-12 -11 -3 -14 5 -11L15 -7C22 -6 23 -3 23 0C23 3 22 6 15 7L5 11C-3 14 -12 11 -12 0z" fill="${red}" ${line}/><path d="M-9 0L2 -3L12 0L2 3z" fill="${deep}"/>` +
+    [1, -1].map((m) => `<ellipse cx="5" cy="${m * 6.4}" rx="3.4" ry="2.6" fill="${gold}"/><circle cx="6" cy="${m * 6.4}" r="1.3" fill="#140A0B"/><circle cx="19" cy="${m * 2.6}" r="1" fill="#140A0B"/>`).join(""));
+  return out;
+}
+
+function contributions(c) {
+  const x0 = 36, s = cell - 3, { loop, meals } = flight, pct = (t) => `${((t / loop) * 100).toFixed(2)}%`;
+  let out = `<style>.e{animation:e ${loop}s linear infinite}@keyframes e{0%{opacity:1}.4%,${pct(DRAGON.regrow)}{opacity:0}${pct(DRAGON.regrow + 0.5)},100%{opacity:1}}
+.d{opacity:0;animation:d ${loop}s linear infinite}@keyframes d{${flightKeyframes}}
+.w{animation:w .5s ease-in-out infinite alternate}@keyframes w{to{transform:scaleY(.62)}}
+.f{transform-origin:20px 0;animation:f .22s ease-in-out infinite alternate}@keyframes f{from{transform:scale(.6,.8)}}
+@media (prefers-reduced-motion:reduce){.e,.d,.w,.f{animation:none}}</style>`;
+  out += heading(c, "Streak", `${num(total)} contributions`, 1280);
+  for (const { year, y0, days } of calendar) {
+    out += text(x0, y0 - 12, 17, String(year), { fill: c.text, weight: 700 });
+    for (const { d, n, col, row } of days) {
+      const X = x0 + col * cell, Y = y0 + row * cell;
+      if (d.endsWith("-01") && !d.endsWith("-01-01")) out += text(X, y0 - 12, 16, new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3), { fill: c.muted });
+      out += rect(X, Y, s, c.squares[0]);
+      if (!n) continue;
+      const best = streaks.best.n > 1 && d >= streaks.best.from && d <= streaks.best.to;
+      out += rect(X, Y, s, c.squares[best || n >= 8 ? 4 : n >= 3 ? 3 : 2], `${best ? ` stroke="${c.text}" stroke-width="2"` : ""} class="e" style="animation-delay:${(meals.get(d) - loop).toFixed(2)}s"`);
+    }
+  }
   const figures = [
     [num(total), `total since ${data.years[0].year}`],
     [num(activeDays), "active days"],
@@ -241,7 +327,7 @@ function contributions(c) {
     [`${streaks.cur} ${streaks.cur === 1 ? "day" : "days"}`, "current streak"],
   ], step = 1208 / figures.length;
   figures.forEach(([v, k], i) => (out += show(0.3 + i * 0.3, text(36 + i * step, 120, 46, v, { fill: i ? c.text : c.accent, weight: 700 }) + text(36 + i * step, 150, 17, k, { fill: c.muted }))));
-  return out;
+  return out + dragon(c);
 }
 
 // ---------- 5. stats ----------
