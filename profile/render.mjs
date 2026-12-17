@@ -468,7 +468,7 @@ const stacks = cfg.stacks.map((s) => pic(s.id, "100%"));
 await writeFile(new URL("../README.md", dir), `<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->
 <div align="center">
 
-${[pic("header", "100%"), pic("about", "100%"), pic("finding", "100%"), ...stacks, `${pic("stats", "49%")} ${pic("languages", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "49%")}</a> <a href="https://www.instagram.com/${cfg.instagram}/">${pic("instagram", "49%")}</a>`, pic("footer", "100%")].join("\n\n")}
+${[`<a href="${cfg.website}">${pic("header", "100%")}</a>`, pic("about", "100%"), pic("finding", "100%"), ...stacks, `${pic("stats", "49%")} ${pic("languages", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "49%")}</a> <a href="https://www.instagram.com/${cfg.instagram}/">${pic("instagram", "49%")}</a>`, pic("footer", "100%")].join("\n\n")}
 
 </div>
 `);

@@ -1,9 +1,9 @@
 <!-- Written by profile/render.mjs. Edit profile/config.json instead. -->
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" width="100%" alt="Mohamed Yazeen, Founder of JM TECH GLOBAL, Tamil Nadu, India"></picture>
+<a href="https://jmtechglobal.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" width="100%" alt="Mohamed Yazeen, Founder of JM TECH GLOBAL, Tamil Nadu, India"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="100%" alt="About: working remotely at Accenture; building AI agents and software at JM TECH GLOBAL; shipped the new black and gold jmtechglobal.com; working across cyber security, full stack and AI; joined GitHub and pushed the first repo"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="100%" alt="About: founder of JM TECH GLOBAL, building software and AI agents; shipped the new black and gold jmtechglobal.com; working remotely at Accenture; working across cyber security, full stack and AI; joined GitHub and pushed the first repo"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/finding-dark.svg"><img src="profile/cards/finding-light.svg" width="100%" alt="Security research: Unauthorized account creation on a NASA website. Reported to NASA through Bugcrowd. P2 High, Triaged, Patched"></picture>
 
