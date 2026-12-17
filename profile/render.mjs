@@ -212,18 +212,21 @@ const streaks = (() => {
   return { best, cur };
 })();
 const short = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const yearH = 176, contribH = 84 + data.years.length * yearH + 4;
+const cell = 22.4, yearH = 34 + 7 * cell + 22, contribH = Math.round(190 + data.years.length * yearH + 8);
+/** The first and last day worth drawing: nothing before the account existed, nothing after today. */
+const since = data.createdAt ?? data.years[0].days[0][0];
 /** Every year as a calendar, newest first, then the longest streak lights up day by day. */
 function contributions(c) {
-  const cell = 16.4, x0 = 36, s = cell - 2.6, glow = [];
+  const x0 = 36, s = cell - 3, glow = [];
   let out = heading(c, "Streak", `${num(total)} contributions`, 1280);
   [...data.years].reverse().forEach((year, yi) => {
-    const top = 84 + yi * yearH, y0 = top + 34, first = new Date(year.days[0][0] + "T00:00:00Z").getUTCDay(), weeks = {};
+    const top = 190 + yi * yearH, y0 = top + 34, first = new Date(year.days[0][0] + "T00:00:00Z").getUTCDay(), weeks = {};
     year.days.forEach(([d, n], i) => {
+      if (d < since || d > data.today) return;
       const k = i + first, col = Math.floor(k / 7), X = x0 + col * cell, Y = y0 + (k % 7) * cell;
       out += rect(X, Y, s, c.squares[0]);
-      if (d.endsWith("-01") && !d.endsWith("-01-01")) out += text(X, y0 - 12, 15, new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3), { fill: c.muted });
-      if (!n || d > data.today) return;
+      if (d.endsWith("-01") && !d.endsWith("-01-01")) out += text(X, y0 - 12, 16, new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3), { fill: c.muted });
+      if (!n) return;
       (weeks[col] ??= []).push(rect(X, Y, s, c.squares[n >= 8 ? 4 : n >= 3 ? 3 : 2]));
       if (streaks.best.n > 1 && d >= streaks.best.from && d <= streaks.best.to) glow.push(rect(X - 1.5, Y - 1.5, s + 3, c.squares[4], ` stroke="${c.text}" stroke-width="2"`));
     });
@@ -231,14 +234,13 @@ function contributions(c) {
     out += Object.entries(weeks).map(([w, g]) => show(0.3 + yi * 0.4 + w * 0.05, g.join(""))).join("");
   });
   out += glow.map((g, i) => show(4 + i * 0.22, g)).join("");
-  out += `<path d="M942 84V${contribH - 36}" stroke="${c.border}" stroke-width="2"/>`;
   const figures = [
     [num(total), `total since ${data.years[0].year}`],
     [num(activeDays), "active days"],
     [`${streaks.best.n} days`, streaks.best.n ? `${short(streaks.best.from)} - ${short(streaks.best.to)}, longest` : "longest streak"],
     [`${streaks.cur} ${streaks.cur === 1 ? "day" : "days"}`, "current streak"],
-  ], step = (contribH - 120) / figures.length;
-  figures.forEach(([v, k], i) => (out += show(0.8 + i * 0.4, text(972, 138 + i * step, i ? 40 : 64, v, { fill: i ? c.text : c.accent, weight: 700 }) + text(972, 168 + i * step, 17, k, { fill: c.muted }))));
+  ], step = 1208 / figures.length;
+  figures.forEach(([v, k], i) => (out += show(0.3 + i * 0.3, text(36 + i * step, 120, 46, v, { fill: i ? c.text : c.accent, weight: 700 }) + text(36 + i * step, 150, 17, k, { fill: c.muted }))));
   return out;
 }
 

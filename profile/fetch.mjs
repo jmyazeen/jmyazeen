@@ -59,6 +59,7 @@ for (const r of repos) if (!r.isFork) for (const e of r.languages.edges) languag
 
 const out = {
   today: new Date().toISOString().slice(0, 10),
+  createdAt: base.createdAt.slice(0, 10),
   followers: base.followers.totalCount,
   pullRequests: base.pullRequests.totalCount,
   issues: base.issues.totalCount,
