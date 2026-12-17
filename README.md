@@ -3,7 +3,9 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" width="100%" alt="Mohamed Yazeen, Founder of JM TECH GLOBAL, Tamil Nadu, India"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="100%" alt="About: building AI agents and software at JM TECH GLOBAL; shipped the new black and gold jmtechglobal.com; working across cyber security, full stack and AI; joined GitHub and pushed the first repo"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="100%" alt="About: working remotely at Accenture; building AI agents and software at JM TECH GLOBAL; shipped the new black and gold jmtechglobal.com; working across cyber security, full stack and AI; joined GitHub and pushed the first repo"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/finding-dark.svg"><img src="profile/cards/finding-light.svg" width="100%" alt="Security research: Unauthorized account creation on a NASA website. Reported to NASA through Bugcrowd. P2 High, Triaged, Patched"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/security-dark.svg"><img src="profile/cards/security-light.svg" width="100%" alt="Cyber security: Kali Linux, Nmap, Wireshark, Burp Suite, Metasploit, OWASP, ZAP, Hashcat, Snort, Splunk, Elastic, Trivy, Snyk, SonarQube, Falco, VirusTotal, Cloudflare, Vault, Fortinet, Palo Alto, pfSense, WireGuard, OpenVPN, OpenSSL, GnuPG, Keycloak, Okta, Linux, Bash, JWT, Parrot OS, Qualys, Cisco, OPNsense, Auth0, WebAuthn, Tor"></picture>
 
@@ -15,7 +17,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/contributions-dark.svg"><img src="profile/cards/contributions-light.svg" width="100%" alt="820 contributions since 2024, longest streak 9 days"></picture>
 
-<a href="mailto:growwithyazeen@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/email-dark.svg"><img src="profile/cards/email-light.svg" width="100%" alt="Email growwithyazeen@gmail.com"></picture></a>
+<a href="mailto:growwithyazeen@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/email-dark.svg"><img src="profile/cards/email-light.svg" width="49%" alt="Email growwithyazeen@gmail.com"></picture></a> <a href="https://www.instagram.com/jm._.yazeen/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/instagram-dark.svg"><img src="profile/cards/instagram-light.svg" width="49%" alt="Instagram @jm._.yazeen"></picture></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg"><img src="profile/cards/footer-light.svg" width="100%" alt="git push origin main: everything up-to-date"></picture>
 

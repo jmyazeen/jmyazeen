@@ -173,6 +173,22 @@ function about(c) {
   return out;
 }
 
+// ---------- 2b. security finding ----------
+function finding(c) {
+  const f = cfg.finding, logo = (slug, x, y, size) => { const i = icons.get(slug); return `<g transform="translate(${x} ${y}) scale(${n1(size / 24)})"><path d="${i.path}" fill="${contrast(`#${i.hex}`, c.card) >= 2.6 ? `#${i.hex}` : c.text}"/></g>`; };
+  let out = heading(c, f.title, "Bugcrowd", 1280);
+  out += show(0.2, `<rect x="36" y="78" width="150" height="108" rx="10" fill="${c.squares[0]}"/>` + logo("nasa", 66, 87, 90));
+  out += show(0.6, text(214, 112, 26, f.headline, { fill: c.text, weight: 700 }));
+  out += show(0.9, text(214, 142, 19, f.detail, { fill: c.muted }));
+  let x = 214;
+  f.tags.forEach((t, i) => {
+    const w = textWidth(t, 17) + 46;
+    out += show(1.2 + i * 0.3, `<rect x="${n1(x)}" y="156" width="${n1(w)}" height="30" rx="6" fill="${c.squares[0]}"/>` + rect(x + 10, 165, 12, c.squares[3]) + text(x + 32, 177, 17, t, { fill: c.text }));
+    x += w + 10;
+  });
+  return out;
+}
+
 // ---------- 3. stack ----------
 /** Line icons for tools simple-icons doesn't have (24x24 stroke paths). */
 const LINE_ICONS = {
@@ -411,9 +427,9 @@ function languages(c, mode) {
 }
 
 // ---------- 7. email and footer ----------
-const email = (c) => {
-  const g = icons.get("gmail"), w = 42 + 22 + textWidth(cfg.email, 26), x = (1280 - w) / 2;
-  return show(0.3, `<g transform="translate(${n1(x)} 34) scale(1.75)"><path d="${g.path}" fill="${c.accent}"/></g>` + text(x + 64, 64, 26, cfg.email, { fill: c.text, weight: 700 }));
+const contact = (slug, label) => (c) => {
+  const g = icons.get(slug), w = 42 + 22 + textWidth(label, 24), x = (630 - w) / 2;
+  return show(0.3, `<g transform="translate(${n1(x)} 34) scale(1.75)"><path d="${g.path}" fill="${c.accent}"/></g>` + text(x + 64, 63, 24, label, { fill: c.text, weight: 700 }));
 };
 function footer(c) {
   let out = text(36, 58, 22, "$ ", { fill: c.accent, weight: 700 }) + text(36 + textWidth("$ ", 22), 58, 22, "git push origin main", { fill: c.text });
@@ -430,7 +446,9 @@ const alt = {
   contributions: `${num(total)} contributions since ${data.years[0].year}, longest streak ${streaks.best.n} days`,
   stats: `Stats: ${stats.map(([k, v]) => `${k} ${num(v)}`).join(", ")}`,
   languages: `Languages: ${langs.map((l) => `${l.name} ${l.n}%`).join(", ")}`,
+  finding: `${cfg.finding.title}: ${cfg.finding.headline}. ${cfg.finding.detail}. ${cfg.finding.tags.join(", ")}`,
   email: `Email ${cfg.email}`,
+  instagram: `Instagram @${cfg.instagram}`,
   footer: "git push origin main: everything up-to-date",
 };
 for (const s of cfg.stacks) alt[s.id] = `${s.title}: ${s.tools.map((t) => t[1]).join(", ")}`;
@@ -440,7 +458,9 @@ await card("contributions", 1280, contribH, alt.contributions, true, contributio
 for (const s of cfg.stacks) { const z = stackSize(s); await card(s.id, z.w, z.h, alt[s.id], false, stack(s)); }
 await card("stats", 630, 410, alt.stats, true, statTowers);
 await card("languages", 630, 410, alt.languages, true, languages);
-await card("email", 1280, 110, alt.email, false, email);
+await card("finding", 1280, 210, alt.finding, false, finding);
+await card("email", 630, 110, alt.email, false, contact("gmail", cfg.email));
+await card("instagram", 630, 110, alt.instagram, false, contact("instagram", `@${cfg.instagram}`));
 await card("footer", 1280, 172, alt.footer, false, footer);
 
 const pic = (id, width) => `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${id}-dark.svg"><img src="profile/cards/${id}-light.svg" width="${width}" alt="${esc(alt[id])}"></picture>`;
@@ -448,7 +468,7 @@ const stacks = cfg.stacks.map((s) => pic(s.id, "100%"));
 await writeFile(new URL("../README.md", dir), `<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->
 <div align="center">
 
-${[pic("header", "100%"), pic("about", "100%"), ...stacks, `${pic("stats", "49%")} ${pic("languages", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "100%")}</a>`, pic("footer", "100%")].join("\n\n")}
+${[pic("header", "100%"), pic("about", "100%"), pic("finding", "100%"), ...stacks, `${pic("stats", "49%")} ${pic("languages", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "49%")}</a> <a href="https://www.instagram.com/${cfg.instagram}/">${pic("instagram", "49%")}</a>`, pic("footer", "100%")].join("\n\n")}
 
 </div>
 `);
