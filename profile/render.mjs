@@ -426,6 +426,20 @@ function languages(c, mode) {
   return out;
 }
 
+
+// ---------- 6b. profile terminal ----------
+function profileCard(c) {
+  let out = "";
+  [["#FF5F57", 36], ["#FEBC2E", 58], ["#28C840", 80]].forEach(([f, x]) => (out += `<circle cx="${x}" cy="30" r="7" fill="${f}"/>`));
+  out += text(315, 36, 17, "Profile", { fill: c.muted, anchor: "middle" });
+  out += `<rect x="1" y="56" width="628" height="2" fill="${c.border}"/><rect x="36" y="82" width="2" height="304" fill="${c.border}"/>`;
+  cfg.profile.forEach(([k, v, tone], i) => {
+    const y = 106 + i * 30, fill = tone === "accent" ? c.accent : c.text;
+    out += show(0.2 + i * 0.15, text(56, y, 18, k + " >", { fill: c.muted }) + text(176, y, 18, v, { fill, weight: tone === "text700" ? 700 : 400 }));
+  });
+  return out;
+}
+
 // ---------- 7. email and footer ----------
 const contact = (slug, label) => (c) => {
   const g = icons.get(slug), w = 42 + 22 + textWidth(label, 24), x = (630 - w) / 2;
@@ -445,7 +459,7 @@ const alt = {
   about: `About: ${cfg.about.map((a) => a.message).join("; ")}`,
   contributions: `${num(total)} contributions since ${data.years[0].year}, longest streak ${streaks.best.n} days`,
   stats: `Stats: ${stats.map(([k, v]) => `${k} ${num(v)}`).join(", ")}`,
-  languages: `Languages: ${langs.map((l) => `${l.name} ${l.n}%`).join(", ")}`,
+  profile: `Profile: ${cfg.profile.map((p) => `${p[0]} ${p[1]}`).join("; ")}`,
   finding: `${cfg.finding.title}: ${cfg.finding.headline}. ${cfg.finding.detail}. ${cfg.finding.tags.join(", ")}`,
   email: `Email ${cfg.email}`,
   instagram: `Instagram @${cfg.instagram}`,
@@ -457,7 +471,7 @@ await card("about", 1280, aboutH, alt.about, false, about);
 await card("contributions", 1280, contribH, alt.contributions, true, contributions);
 for (const s of cfg.stacks) { const z = stackSize(s); await card(s.id, z.w, z.h, alt[s.id], false, stack(s)); }
 await card("stats", 630, 410, alt.stats, true, statTowers);
-await card("languages", 630, 410, alt.languages, true, languages);
+await card("profile", 630, 410, alt.profile, false, profileCard);
 await card("finding", 1280, 210, alt.finding, false, finding);
 await card("email", 630, 110, alt.email, false, contact("gmail", cfg.email));
 await card("instagram", 630, 110, alt.instagram, false, contact("instagram", `@${cfg.instagram}`));
@@ -468,7 +482,7 @@ const stacks = cfg.stacks.map((s) => pic(s.id, "100%"));
 await writeFile(new URL("../README.md", dir), `<!-- Written by profile/render.mjs. Edit profile/config.json instead. -->
 <div align="center">
 
-${[`<a href="${cfg.website}">${pic("header", "100%")}</a>`, pic("about", "100%"), pic("finding", "100%"), ...stacks, `${pic("stats", "49%")} ${pic("languages", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "49%")}</a> <a href="https://www.instagram.com/${cfg.instagram}/">${pic("instagram", "49%")}</a>`, pic("footer", "100%")].join("\n\n")}
+${[`<a href="${cfg.website}">${pic("header", "100%")}</a>`, pic("about", "100%"), pic("finding", "100%"), ...stacks, `${pic("stats", "49%")} ${pic("profile", "49%")}`, pic("contributions", "100%"), `<a href="mailto:${cfg.email}">${pic("email", "49%")}</a> <a href="https://www.instagram.com/${cfg.instagram}/">${pic("instagram", "49%")}</a>`, pic("footer", "100%")].join("\n\n")}
 
 </div>
 `);

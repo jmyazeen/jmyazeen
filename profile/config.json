@@ -6,17 +6,36 @@
   "tagline": "Cyber security, full stack and AI agents",
   "location": "Tamil Nadu, India",
   "about": [
-    { "message": "founder of JM TECH GLOBAL, building software and AI agents", "date": "now" },
-    { "message": "shipped the new black and gold jmtechglobal.com", "date": "Dec 2026" },
-    { "message": "working remotely at Accenture", "date": "now" },
-    { "message": "working across cyber security, full stack and AI", "date": "every week" },
-    { "message": "joined GitHub and pushed the first repo", "date": "Apr 2024" }
+    {
+      "message": "founder of JM TECH GLOBAL, building software and AI agents",
+      "date": "now"
+    },
+    {
+      "message": "shipped the new black and gold jmtechglobal.com",
+      "date": "Dec 2026"
+    },
+    {
+      "message": "working remotely at Accenture",
+      "date": "now"
+    },
+    {
+      "message": "working across cyber security, full stack and AI",
+      "date": "every week"
+    },
+    {
+      "message": "joined GitHub and pushed the first repo",
+      "date": "Apr 2024"
+    }
   ],
   "finding": {
     "title": "Security research",
     "headline": "Unauthorized account creation on a NASA website",
     "detail": "Reported to NASA through Bugcrowd",
-    "tags": ["P2 High", "Triaged", "Patched"]
+    "tags": [
+      "P2 High",
+      "Triaged",
+      "Patched"
+    ]
   },
   "stacks": [
     {
@@ -24,10 +43,154 @@
       "title": "Cyber security",
       "perRow": 10,
       "tools": [
-        ["kalilinux", "Kali Linux"], ["nmap", "Nmap"], ["wireshark", "Wireshark"], ["burpsuite", "Burp Suite"], ["metasploit", "Metasploit"], ["owasp", "OWASP"], ["zap", "ZAP"], ["hashcat", "Hashcat"], ["snort", "Snort"], ["splunk", "Splunk"],
-        ["elasticstack", "Elastic"], ["trivy", "Trivy"], ["snyk", "Snyk"], ["sonarqubeserver", "SonarQube"], ["falco", "Falco"], ["virustotal", "VirusTotal"], ["cloudflare", "Cloudflare"], ["vault", "Vault"], ["fortinet", "Fortinet"], ["paloaltonetworks", "Palo Alto"],
-        ["pfsense", "pfSense"], ["wireguard", "WireGuard"], ["openvpn", "OpenVPN"], ["openssl", "OpenSSL"], ["gnuprivacyguard", "GnuPG"], ["keycloak", "Keycloak"], ["okta", "Okta"], ["linux", "Linux"], ["gnubash", "Bash"], ["jsonwebtokens", "JWT"],
-        ["parrotsecurity", "Parrot OS"], ["qualys", "Qualys"], ["cisco", "Cisco"], ["opnsense", "OPNsense"], ["auth0", "Auth0"], ["webauthn", "WebAuthn"], ["torproject", "Tor"]
+        [
+          "kalilinux",
+          "Kali Linux"
+        ],
+        [
+          "nmap",
+          "Nmap"
+        ],
+        [
+          "wireshark",
+          "Wireshark"
+        ],
+        [
+          "burpsuite",
+          "Burp Suite"
+        ],
+        [
+          "metasploit",
+          "Metasploit"
+        ],
+        [
+          "owasp",
+          "OWASP"
+        ],
+        [
+          "zap",
+          "ZAP"
+        ],
+        [
+          "hashcat",
+          "Hashcat"
+        ],
+        [
+          "snort",
+          "Snort"
+        ],
+        [
+          "splunk",
+          "Splunk"
+        ],
+        [
+          "elasticstack",
+          "Elastic"
+        ],
+        [
+          "trivy",
+          "Trivy"
+        ],
+        [
+          "snyk",
+          "Snyk"
+        ],
+        [
+          "sonarqubeserver",
+          "SonarQube"
+        ],
+        [
+          "falco",
+          "Falco"
+        ],
+        [
+          "virustotal",
+          "VirusTotal"
+        ],
+        [
+          "cloudflare",
+          "Cloudflare"
+        ],
+        [
+          "vault",
+          "Vault"
+        ],
+        [
+          "fortinet",
+          "Fortinet"
+        ],
+        [
+          "paloaltonetworks",
+          "Palo Alto"
+        ],
+        [
+          "pfsense",
+          "pfSense"
+        ],
+        [
+          "wireguard",
+          "WireGuard"
+        ],
+        [
+          "openvpn",
+          "OpenVPN"
+        ],
+        [
+          "openssl",
+          "OpenSSL"
+        ],
+        [
+          "gnuprivacyguard",
+          "GnuPG"
+        ],
+        [
+          "keycloak",
+          "Keycloak"
+        ],
+        [
+          "okta",
+          "Okta"
+        ],
+        [
+          "linux",
+          "Linux"
+        ],
+        [
+          "gnubash",
+          "Bash"
+        ],
+        [
+          "jsonwebtokens",
+          "JWT"
+        ],
+        [
+          "parrotsecurity",
+          "Parrot OS"
+        ],
+        [
+          "qualys",
+          "Qualys"
+        ],
+        [
+          "cisco",
+          "Cisco"
+        ],
+        [
+          "opnsense",
+          "OPNsense"
+        ],
+        [
+          "auth0",
+          "Auth0"
+        ],
+        [
+          "webauthn",
+          "WebAuthn"
+        ],
+        [
+          "torproject",
+          "Tor"
+        ]
       ]
     },
     {
@@ -35,10 +198,86 @@
       "title": "Full stack web development",
       "perRow": 10,
       "tools": [
-        ["html5", "HTML5"], ["css", "CSS"], ["javascript", "JavaScript"], ["typescript", "TypeScript"], ["react", "React"],
-        ["nextdotjs", "Next.js"], ["vite", "Vite"], ["tailwindcss", "Tailwind"], ["redux", "Redux"], ["framer", "Framer"],
-        ["nodedotjs", "Node.js"], ["express", "Express"], ["mongodb", "MongoDB"], ["postgresql", "Postgres"], ["mysql", "MySQL"],
-        ["firebase", "Firebase"], ["graphql", "GraphQL"], ["docker", "Docker"], ["git", "Git"], ["vercel", "Vercel"]
+        [
+          "html5",
+          "HTML5"
+        ],
+        [
+          "css",
+          "CSS"
+        ],
+        [
+          "javascript",
+          "JavaScript"
+        ],
+        [
+          "typescript",
+          "TypeScript"
+        ],
+        [
+          "react",
+          "React"
+        ],
+        [
+          "nextdotjs",
+          "Next.js"
+        ],
+        [
+          "vite",
+          "Vite"
+        ],
+        [
+          "tailwindcss",
+          "Tailwind"
+        ],
+        [
+          "redux",
+          "Redux"
+        ],
+        [
+          "framer",
+          "Framer"
+        ],
+        [
+          "nodedotjs",
+          "Node.js"
+        ],
+        [
+          "express",
+          "Express"
+        ],
+        [
+          "mongodb",
+          "MongoDB"
+        ],
+        [
+          "postgresql",
+          "Postgres"
+        ],
+        [
+          "mysql",
+          "MySQL"
+        ],
+        [
+          "firebase",
+          "Firebase"
+        ],
+        [
+          "graphql",
+          "GraphQL"
+        ],
+        [
+          "docker",
+          "Docker"
+        ],
+        [
+          "git",
+          "Git"
+        ],
+        [
+          "vercel",
+          "Vercel"
+        ]
       ]
     },
     {
@@ -46,9 +285,66 @@
       "title": "AI agent development",
       "perRow": 8,
       "tools": [
-        ["python", "Python"], ["claude", "Claude"], ["openai", "OpenAI"], ["googlegemini", "Gemini"], ["langchain", "LangChain"],
-        ["langgraph", "LangGraph"], ["crewai", "CrewAI"], ["modelcontextprotocol", "MCP"], ["n8n", "n8n"], ["ollama", "Ollama"],
-        ["huggingface", "HuggingFace"], ["fastapi", "FastAPI"], ["pydantic", "Pydantic"], ["qdrant", "Qdrant"], ["zapier", "Zapier"]
+        [
+          "python",
+          "Python"
+        ],
+        [
+          "claude",
+          "Claude"
+        ],
+        [
+          "openai",
+          "OpenAI"
+        ],
+        [
+          "googlegemini",
+          "Gemini"
+        ],
+        [
+          "langchain",
+          "LangChain"
+        ],
+        [
+          "langgraph",
+          "LangGraph"
+        ],
+        [
+          "crewai",
+          "CrewAI"
+        ],
+        [
+          "modelcontextprotocol",
+          "MCP"
+        ],
+        [
+          "n8n",
+          "n8n"
+        ],
+        [
+          "ollama",
+          "Ollama"
+        ],
+        [
+          "huggingface",
+          "HuggingFace"
+        ],
+        [
+          "fastapi",
+          "FastAPI"
+        ],
+        [
+          "pydantic",
+          "Pydantic"
+        ],
+        [
+          "qdrant",
+          "Qdrant"
+        ],
+        [
+          "zapier",
+          "Zapier"
+        ]
       ]
     }
   ],
@@ -57,12 +353,84 @@
   "instagram": "jm._.yazeen",
   "colors": {
     "light": {
-      "card": "#FBF3EC", "border": "#EAD3CC", "text": "#1E0B0C", "muted": "#7A5E5A", "accent": "#C51016",
-      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "muted": "#7A5E5A",
+      "accent": "#C51016",
+      "squares": [
+        "#F1E2DD",
+        "#F7C6BF",
+        "#F08A80",
+        "#E1141A",
+        "#9A0B10"
+      ]
     },
     "dark": {
-      "card": "#140A0B", "border": "#2E1A1C", "text": "#FBF3EC", "muted": "#A98F8B", "accent": "#FF5A5E",
-      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "muted": "#A98F8B",
+      "accent": "#FF5A5E",
+      "squares": [
+        "#24100F",
+        "#5A0D12",
+        "#9A1218",
+        "#E1141A",
+        "#FF5A5E"
+      ]
     }
-  }
+  },
+  "profile": [
+    [
+      "name",
+      "Mohamed Yazeen",
+      "text700"
+    ],
+    [
+      "location",
+      "Tamil Nadu, India",
+      "text"
+    ],
+    [
+      "founder",
+      "JM TECH GLOBAL",
+      "accent"
+    ],
+    [
+      "role",
+      "Vulnerability Assessment Engineer",
+      "text700"
+    ],
+    [
+      "company",
+      "Accenture · remote",
+      "text"
+    ],
+    [
+      "bugs",
+      "122+ reported",
+      "accent"
+    ],
+    [
+      "clients",
+      "119 shipped",
+      "accent"
+    ],
+    [
+      "students",
+      "2600+ trained",
+      "accent"
+    ],
+    [
+      "stack",
+      "security · full-stack · ai-agents",
+      "text"
+    ],
+    [
+      "status",
+      "● breaking & building",
+      "accent"
+    ]
+  ]
 }
