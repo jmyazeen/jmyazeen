@@ -373,7 +373,7 @@ function contributions(c) {
       empty += `M${n1(X + 3)} ${n1(Y)}h${n1(s - 6)}q3 0 3 3v${n1(s - 6)}q0 3-3 3h${n1(6 - s)}q-3 0-3-3v${n1(6 - s)}q0-3 3-3z`;
       if (!n) continue;
       const best = streaks.best.n > 1 && d >= streaks.best.from && d <= streaks.best.to;
-      filled += rect(X, Y, s, c.squares[best || n >= 8 ? 4 : n >= 3 ? 3 : 2], `${best ? ` stroke="${c.text}" stroke-width="2"` : ""} class="e" style="animation-delay:${(meals.get(d) - loop).toFixed(2)}s"`);
+      filled += rect(X, Y, s, c.squares[best || n >= 3 ? 4 : 3], `${best ? ` stroke="${c.text}" stroke-width="2"` : ""} class="e" style="animation-delay:${(meals.get(d) - loop).toFixed(2)}s"`);
     }
   }
   out += `<path d="${empty}" fill="${c.squares[0]}"/>${filled}`;
