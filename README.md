@@ -13,9 +13,9 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/ai-dark.svg"><img src="profile/cards/ai-light.svg" width="100%" alt="AI agent development: Python, Claude, OpenAI, Gemini, LangChain, LangGraph, CrewAI, MCP, n8n, Ollama, HuggingFace, FastAPI, Pydantic, Qdrant, Zapier"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Stats: Contribs 855, Active 183, Best day 38, Repos 61, Followers 10"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: JavaScript 40%, HTML 32%, CSS 26%, SCSS 1%, Other 1%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Stats: Contribs 856, Active 187, Best day 38, Repos 61, Followers 10"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: JavaScript 40%, HTML 32%, CSS 26%, SCSS 1%, Other 1%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/contributions-dark.svg"><img src="profile/cards/contributions-light.svg" width="100%" alt="855 contributions since 2024, longest streak 9 days"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/contributions-dark.svg"><img src="profile/cards/contributions-light.svg" width="100%" alt="856 contributions since 2024, longest streak 9 days"></picture>
 
 <a href="mailto:growwithyazeen@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/email-dark.svg"><img src="profile/cards/email-light.svg" width="49%" alt="Email growwithyazeen@gmail.com"></picture></a> <a href="https://www.instagram.com/jm._.yazeen/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/instagram-dark.svg"><img src="profile/cards/instagram-light.svg" width="49%" alt="Instagram @jm._.yazeen"></picture></a>
 
